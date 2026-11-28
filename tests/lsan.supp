@@ -1,0 +1,7 @@
+# LeakSanitizer suppressions for third-party allocations reached through SDL3's X11 driver.
+# libX11 is dlopen()ed by SDL (SDL_X11_SHARED) and keeps its XKB keymap / resource database caches until
+# process exit; none of these stacks contain CySlyn frames (verified: 0 stacks with "cyslyn::").
+leak:X11_InitKeyboard
+leak:X11_GetGlobalContentScale
+leak:libX11.so
+leak:libxkbcommon.so

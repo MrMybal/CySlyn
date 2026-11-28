@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "name": "SDL3",
+      "license": "Zlib",
+      "repository": "https://github.com/libsdl-org/SDL",
+      "version": "3.4.2",
+      "tag": "release-3.4.2",
+      "revision": "683181b47cfabd293e3ea409f838915b8297a4fd",
+      "linkage": "static, private (PRIVATE / $<LINK_ONLY:SDL3::SDL3-static>)",
+      "resolution": [
+        "existing SDL3::SDL3-static target (super-build, e.g. Cyngine with CyPylor)",
+        "CYSLYN_SDL3_SOURCE_DIR cache or environment variable",
+        "third_party/sdl3/ (vendored copy, optional, not committed by default)",
+        "../third_party/SDL3 (shared Cyngine checkout)",
+        "find_package(SDL3 CONFIG COMPONENTS SDL3-static)"
+      ],
+      "network": "never downloaded at configure or build time",
+      "files": [
+        {
+          "upstreamPath": "LICENSE.txt",
+          "sha256": "f4c406cd23df8e2ea3e8bb1af62f15cb6b2439e4e5385828cf90301baea4d944"
+        }
+      ],
+      "adaptedFiles": [],
+      "generatedFrom": [
+        "include/SDL3/SDL_scancode.h -> include/cyslyn/events/ScancodeList.inl (scancode values)",
+        "src/events/SDL_keymap.c -> include/cyslyn/events/ScancodeList.inl (stable scancode names)",
+        "both -> tests/ScancodeParityTable.inl (scripts/generate_scancodes.py)"
+      ],
+      "scope": "Unmodified upstream sources built as a static library: video, events, joystick/gamepad/haptic/sensor/hidapi (kept for CyPylor), power, dialog, vulkan. Audio, render, GPU and camera are disabled by CYSLYN_SDL3_MINIMAL when CySlyn builds SDL3 itself.",
+      "noticePath": "third_party/licenses/SDL3-zlib.txt",
+      "copyrights": ["Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>"]
+    }
+  ]
+}

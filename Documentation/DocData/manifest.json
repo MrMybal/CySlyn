@@ -1,0 +1,1239 @@
+{
+  "schemaVersion": 1,
+  "name": "CySlyn",
+  "version": "0.1.0",
+  "defaultLocale": "en",
+  "locales": [
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "fr",
+      "label": "Français"
+    }
+  ],
+  "aliases": {},
+  "pages": [
+    {
+      "id": "api",
+      "title": "Public API and errors",
+      "description": "Find public headers, key signatures and result contracts.",
+      "section": "Manual",
+      "order": 80,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"headers\">Public headers<a class=\"heading-anchor\" href=\"#/en/api/headers\" aria-label=\"Link to Public headers\">#</a></h2><table>\n<thead>\n<tr>\n<th>Header under <code>cyslyn/</code></th>\n<th>Main public entry points</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>CySlyn.h</code></td>\n<td>Umbrella include</td>\n</tr>\n<tr>\n<td><code>window/WindowSystem.h</code></td>\n<td><code>WindowSystem::create</code>, monitors, windows, cursor/input/system methods</td>\n</tr>\n<tr>\n<td><code>window/Window.h</code></td>\n<td><code>WindowDesc</code>, <code>WindowState</code>, modes, chrome</td>\n</tr>\n<tr>\n<td><code>events/EventQueue.h</code></td>\n<td><code>EventQueue</code>, <code>EventQueueDesc</code>, text arena and counters</td>\n</tr>\n<tr>\n<td><code>events/OsEvent.h</code>, <code>events/Scancode.h</code></td>\n<td>Event kinds/payloads and USB HID scancodes</td>\n</tr>\n<tr>\n<td><code>display/Monitor.h</code>, <code>display/Power.h</code></td>\n<td>Display modes, HDR, power and theme</td>\n</tr>\n<tr>\n<td><code>window/HeadlessControl.h</code></td>\n<td>Simulation/injection interface</td>\n</tr>\n<tr>\n<td><code>os/Clipboard.h</code>, <code>os/FileDialog.h</code></td>\n<td>Clipboard functions and asynchronous dialogs</td>\n</tr>\n<tr>\n<td><code>gpu/VulkanSurface.h</code></td>\n<td>Loader, extensions, create/destroy surface, presentation support</td>\n</tr>\n<tr>\n<td><code>core/Status.h</code>, <code>core/Types.h</code>, <code>core/Version.h</code></td>\n<td>Result/status, typed IDs and version</td>\n</tr>\n</tbody></table>\n<h2 id=\"errors\">Result contract<a class=\"heading-anchor\" href=\"#/en/api/errors\" aria-label=\"Link to Result contract\">#</a></h2><p>Fallible operations return <code>Status</code> or <code>Result&lt;T&gt;</code>. Check <code>isOk()</code> or the explicit bool conversion before\n<code>value()</code>, dereference or arrow access; accessing an error result&#39;s value violates the contract.\n<code>status().message()</code> explains failures. Copy messages you retain: backend-owned message storage can change on\nthe next failing call on the same thread.</p>\n<table>\n<thead>\n<tr>\n<th>Code</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>InvalidArgument</code></td>\n<td>Invalid input</td>\n</tr>\n<tr>\n<td><code>NotSupported</code></td>\n<td>Feature unavailable on this backend/driver</td>\n</tr>\n<tr>\n<td><code>NotFound</code></td>\n<td>Unknown window, monitor or cursor</td>\n</tr>\n<tr>\n<td><code>BackendUnavailable</code></td>\n<td>Backend absent or initialization failed</td>\n</tr>\n<tr>\n<td><code>OutOfMemory</code></td>\n<td>Allocation failed</td>\n</tr>\n<tr>\n<td><code>PlatformError</code></td>\n<td>Native call failed; inspect message</td>\n</tr>\n<tr>\n<td><code>InvalidState</code></td>\n<td>Invalid lifecycle/state, such as a second SDL3 system</td>\n</tr>\n<tr>\n<td><code>Cancelled</code></td>\n<td>Operation cancelled</td>\n</tr>\n<tr>\n<td><code>QueueFull</code></td>\n<td>Capacity exhausted</td>\n</tr>\n</tbody></table>\n<h2 id=\"signatures\">Core signatures<a class=\"heading-anchor\" href=\"#/en/api/signatures\" aria-label=\"Link to Core signatures\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">static</span> Result<span class=\"token operator\">&lt;</span>std<span class=\"token double-colon punctuation\">::</span>unique_ptr<span class=\"token operator\">&lt;</span>WindowSystem<span class=\"token operator\">>></span> <span class=\"token function\">create</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> WindowSystemDesc<span class=\"token operator\">&amp;</span> desc <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">Result<span class=\"token operator\">&lt;</span>WindowId<span class=\"token operator\">></span> <span class=\"token function\">createWindow</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> WindowDesc<span class=\"token operator\">&amp;</span> desc<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">Status <span class=\"token function\">destroyWindow</span><span class=\"token punctuation\">(</span>WindowId window<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">Status <span class=\"token function\">pollEvents</span><span class=\"token punctuation\">(</span>EventQueue<span class=\"token operator\">&amp;</span> queue<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">Status <span class=\"token function\">waitEvents</span><span class=\"token punctuation\">(</span>EventQueue<span class=\"token operator\">&amp;</span> queue<span class=\"token punctuation\">,</span> std<span class=\"token double-colon punctuation\">::</span><span class=\"token keyword\">uint32_t</span> timeoutMs<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token keyword\">void</span> <span class=\"token function\">wakeUp</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">noexcept</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">Result<span class=\"token operator\">&lt;</span>WindowState<span class=\"token operator\">></span> <span class=\"token function\">windowState</span><span class=\"token punctuation\">(</span>WindowId window<span class=\"token punctuation\">)</span> <span class=\"token keyword\">const</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>These are members of <code>cyslyn::WindowSystem</code>; headers are the authoritative declarations.\nKeep IDs within their owning system, follow <a href=\"#/en/integration/ownership\">thread ownership</a>, and use\n<a href=\"#/en/overview/start\">task guides</a> for lifetime and parameter context.</p>\n",
+      "text": "Public headers # Header under cyslyn/ Main public entry points CySlyn.h Umbrella include window/WindowSystem.h WindowSystem::create , monitors, windows, cursor/input/system methods window/Window.h WindowDesc , WindowState , modes, chrome events/EventQueue.h EventQueue , EventQueueDesc , text arena and counters events/OsEvent.h , events/Scancode.h Event kinds/payloads and USB HID scancodes display/Monitor.h , display/Power.h Display modes, HDR, power and theme window/HeadlessControl.h Simulation/injection interface os/Clipboard.h , os/FileDialog.h Clipboard functions and asynchronous dialogs gpu/VulkanSurface.h Loader, extensions, create/destroy surface, presentation support core/Status.h , core/Types.h , core/Version.h Result/status, typed IDs and version Result contract # Fallible operations return Status or Result<T> . Check isOk() or the explicit bool conversion before value() , dereference or arrow access; accessing an error result's value violates the contract. status().message() explains failures. Copy messages you retain: backend-owned message storage can change on the next failing call on the same thread. Code Meaning InvalidArgument Invalid input NotSupported Feature unavailable on this backend/driver NotFound Unknown window, monitor or cursor BackendUnavailable Backend absent or initialization failed OutOfMemory Allocation failed PlatformError Native call failed; inspect message InvalidState Invalid lifecycle/state, such as a second SDL3 system Cancelled Operation cancelled QueueFull Capacity exhausted Core signatures # cpp Copy static Result < std :: unique_ptr < WindowSystem >> create ( const WindowSystemDesc & desc = { } ) ; Result < WindowId > createWindow ( const WindowDesc & desc ) ; Status destroyWindow ( WindowId window ) ; Status pollEvents ( EventQueue & queue ) ; Status waitEvents ( EventQueue & queue , std :: uint32_t timeoutMs ) ; void wakeUp ( ) noexcept ; Result < WindowState > windowState ( WindowId window ) const ; These are members of cyslyn::WindowSystem ; headers are the authoritative declarations. Keep IDs within their owning system, follow thread ownership , and use task guides for lifetime and parameter context. static Result<std::unique_ptr<WindowSystem>> create(const WindowSystemDesc& desc = {}); Result<WindowId> createWindow(const WindowDesc& desc); Status destroyWindow(WindowId window); Status pollEvents(EventQueue& queue); Status waitEvents(EventQueue& queue, std::uint32_t timeoutMs); void wakeUp() noexcept; Result<WindowState> windowState(WindowId window) const;",
+      "headings": [
+        {
+          "id": "headers",
+          "text": "Public headers",
+          "level": 2
+        },
+        {
+          "id": "errors",
+          "text": "Result contract",
+          "level": 2
+        },
+        {
+          "id": "signatures",
+          "text": "Core signatures",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7"
+      ],
+      "searchSections": [
+        {
+          "anchor": "headers",
+          "start": 17,
+          "end": 765
+        },
+        {
+          "anchor": "errors",
+          "start": 784,
+          "end": 1537
+        },
+        {
+          "anchor": "signatures",
+          "start": 1556,
+          "end": 2182
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "static Result<std::unique_ptr<WindowSystem>> create(const WindowSystemDesc& desc = {});\nResult<WindowId> createWindow(const WindowDesc& desc);\nStatus destroyWindow(WindowId window);\nStatus pollEvents(EventQueue& queue);\nStatus waitEvents(EventQueue& queue, std::uint32_t timeoutMs);\nvoid wakeUp() noexcept;\nResult<WindowState> windowState(WindowId window) const;",
+      "assets": [],
+      "links": [
+        "#/en/integration/ownership",
+        "#/en/overview/start"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "displays",
+      "title": "Windows, DPI and HDR",
+      "description": "Choose fullscreen modes and interpret display scaling and HDR.",
+      "section": "Manual",
+      "order": 40,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"modes\">Window modes<a class=\"heading-anchor\" href=\"#/en/displays/modes\" aria-label=\"Link to Window modes\">#</a></h2><table>\n<thead>\n<tr>\n<th>Mode</th>\n<th>Behavior</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Windowed</code></td>\n<td>Ordinary window, optionally borderless or custom chrome</td>\n</tr>\n<tr>\n<td><code>BorderlessFullscreen</code></td>\n<td>Covers its monitor without changing the video mode</td>\n</tr>\n<tr>\n<td><code>ExclusiveFullscreen</code></td>\n<td>Requests a supported monitor resolution and refresh rate</td>\n</tr>\n</tbody></table>\n<p>Enumerate <code>displayModes(monitor)</code> or use <code>closestDisplayMode</code> for the monitor hosting the window.\nPass the chosen mode to <code>setWindowMode(window, WindowMode::ExclusiveFullscreen, &amp;mode)</code>.\nUnsupported requests return <code>NotSupported</code>; leaving exclusive fullscreen restores the desktop mode.</p>\n<p><code>refreshRateMilliHz</code> is the rational refresh rate × 1000 (59940 means 59.94 Hz).\nChanges can be asynchronous on X11, Wayland and macOS: observe <code>WindowEnterFullscreen</code>,\n<code>WindowLeaveFullscreen</code> and size events. A compositor can refuse a request.</p>\n<h2 id=\"dpi\">Logical size and framebuffer<a class=\"heading-anchor\" href=\"#/en/displays/dpi\" aria-label=\"Link to Logical size and framebuffer\">#</a></h2><p>Use <code>logicalSize</code> for UI layout and <code>framebufferSize</code> for render targets/swapchain extent.\n<code>pixelDensity</code> relates framebuffer pixels to logical units; <code>displayScale</code> is the OS UI scale.\nThe default <code>HighPixelDensity</code> flag requests full-resolution framebuffers.</p>\n<p>Listen to <code>WindowResized</code>, <code>WindowPixelSizeChanged</code>, <code>WindowDisplayScaleChanged</code> and\n<code>WindowMonitorChanged</code>. Refresh monitor information after hot-plug/mode events.\nCustom chrome uses <code>CustomChromeDesc</code> or <code>setHitTestCallback</code> for caption/resize regions and client holes.</p>\n<h2 id=\"hdr\">HDR interpretation<a class=\"heading-anchor\" href=\"#/en/displays/hdr\" aria-label=\"Link to HDR interpretation\">#</a></h2><table>\n<thead>\n<tr>\n<th>Field</th>\n<th>Meaning</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>hdrEnabled</code></td>\n<td>OS currently composes this output in HDR</td>\n</tr>\n<tr>\n<td><code>sdrWhiteLevel</code></td>\n<td>Linear SDR white; multiply by 80 for nits</td>\n</tr>\n<tr>\n<td><code>hdrHeadroom</code></td>\n<td>Available range above SDR white</td>\n</tr>\n<tr>\n<td><code>maxLuminanceNits</code> and related fields</td>\n<td>Windows DXGI panel metadata; 0 means unknown</td>\n</tr>\n<tr>\n<td><code>peakNits()</code></td>\n<td>SDR white with HDR off; otherwise known panel peak or white × headroom</td>\n</tr>\n</tbody></table>\n<p>SDL3 supplies white/headroom per window. Inspect the target window&#39;s state and <code>WindowHdrStateChanged</code>.\nMonitor information may use defaults when no application window is on that display.\nThe renderer chooses formats, colour space and tone mapping using these values; see <a href=\"#/en/vulkan/lifecycle\">Vulkan</a>.</p>\n",
+      "text": "Window modes # Mode Behavior Windowed Ordinary window, optionally borderless or custom chrome BorderlessFullscreen Covers its monitor without changing the video mode ExclusiveFullscreen Requests a supported monitor resolution and refresh rate Enumerate displayModes(monitor) or use closestDisplayMode for the monitor hosting the window. Pass the chosen mode to setWindowMode(window, WindowMode::ExclusiveFullscreen, &mode) . Unsupported requests return NotSupported ; leaving exclusive fullscreen restores the desktop mode. refreshRateMilliHz is the rational refresh rate × 1000 (59940 means 59.94 Hz). Changes can be asynchronous on X11, Wayland and macOS: observe WindowEnterFullscreen , WindowLeaveFullscreen and size events. A compositor can refuse a request. Logical size and framebuffer # Use logicalSize for UI layout and framebufferSize for render targets/swapchain extent. pixelDensity relates framebuffer pixels to logical units; displayScale is the OS UI scale. The default HighPixelDensity flag requests full-resolution framebuffers. Listen to WindowResized , WindowPixelSizeChanged , WindowDisplayScaleChanged and WindowMonitorChanged . Refresh monitor information after hot-plug/mode events. Custom chrome uses CustomChromeDesc or setHitTestCallback for caption/resize regions and client holes. HDR interpretation # Field Meaning hdrEnabled OS currently composes this output in HDR sdrWhiteLevel Linear SDR white; multiply by 80 for nits hdrHeadroom Available range above SDR white maxLuminanceNits and related fields Windows DXGI panel metadata; 0 means unknown peakNits() SDR white with HDR off; otherwise known panel peak or white × headroom SDL3 supplies white/headroom per window. Inspect the target window's state and WindowHdrStateChanged . Monitor information may use defaults when no application window is on that display. The renderer chooses formats, colour space and tone mapping using these values; see Vulkan .",
+      "headings": [
+        {
+          "id": "modes",
+          "text": "Window modes",
+          "level": 2
+        },
+        {
+          "id": "dpi",
+          "text": "Logical size and framebuffer",
+          "level": 2
+        },
+        {
+          "id": "hdr",
+          "text": "HDR interpretation",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "modes",
+          "start": 15,
+          "end": 763
+        },
+        {
+          "anchor": "dpi",
+          "start": 795,
+          "end": 1308
+        },
+        {
+          "anchor": "hdr",
+          "start": 1330,
+          "end": 1938
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/vulkan/lifecycle"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "events",
+      "title": "Raw events and input",
+      "description": "Read raw input and preserve queue text for the right lifetime.",
+      "section": "Manual",
+      "order": 30,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"queue\">Queue and lifetime<a class=\"heading-anchor\" href=\"#/en/events/queue\" aria-label=\"Link to Queue and lifetime\">#</a></h2><p>Allocate <code>EventQueue</code> once, then <code>clear()</code> and call <code>pollEvents(queue)</code> or <code>waitEvents(queue, timeoutMs)</code>.\nPumping appends without clearing. <code>OsEvent</code> is a 64-byte trivially copyable record.\nText references point into the queue arena: read through <code>queue.text(ref)</code> and copy before the next clear.</p>\n<p>Defaults: 4096 events and 64 KiB of UTF-8 text. Direct <code>push()</code> counts drops when full; exhausted text storage\ntruncates on UTF-8 boundaries. <code>droppedEvents()</code> and <code>truncatedTexts()</code> persist across clears.\nThe backend pump defers pending events when event capacity is exhausted. Size text storage for your workload too.</p>\n<p>A close request does not destroy a window. Handle <code>WindowCloseRequested</code>, release application resources, then\ncall <code>destroyWindow</code>. <code>QuitRequested</code> signals application shutdown.</p>\n<h2 id=\"keyboard\">Keyboard and text<a class=\"heading-anchor\" href=\"#/en/events/keyboard\" aria-label=\"Link to Keyboard and text\">#</a></h2><p>Use <code>KeyPayload::scancode</code> for physical bindings (USB HID values aligned with SDL3/CyPylor), <code>keycode</code> for\nlayout-aware shortcuts, and <code>localizedKeyName</code> for labels. Physical <code>Scancode::W</code> is labelled &quot;Z&quot; on French\nAZERTY. Refresh labels on <code>KeymapChanged</code>.</p>\n<p>Call <code>startTextInput(window)</code> while editing. <code>TextInput</code> contains committed UTF-8; <code>TextEditing</code> describes\nIME composition and selection. Position candidates with <code>setTextInputArea</code>; call <code>stopTextInput</code> afterward.\nDo not derive typed text from key-down events.</p>\n<h2 id=\"pointer\">Pointer and touch<a class=\"heading-anchor\" href=\"#/en/events/pointer\" aria-label=\"Link to Pointer and touch\">#</a></h2><p><code>LockedRelative</code> hides/locks the cursor and reports raw unaccelerated <code>motion.dx/dy</code> by default;\n<code>relativeMouseSystemScale=true</code> enables system scaling. <code>Confined</code> restricts a logical rectangle.\n<code>Normal</code> and <code>Hidden</code> manage ordinary visibility. Restricted drivers can return <code>NotSupported</code>.</p>\n<p>Touch uses normalized 0..1 coordinates. Pinch, keyboard/mouse hot-plug and drag/drop have separate events.\nPen events are discarded after SDL&#39;s mouse/touch synthesis. Actions, combos, deadzones and gamepad semantics\nbelong to the consumer. See <a href=\"#/en/integration/sdl3\">SDL3 sharing</a>.</p>\n",
+      "text": "Queue and lifetime # Allocate EventQueue once, then clear() and call pollEvents(queue) or waitEvents(queue, timeoutMs) . Pumping appends without clearing. OsEvent is a 64-byte trivially copyable record. Text references point into the queue arena: read through queue.text(ref) and copy before the next clear. Defaults: 4096 events and 64 KiB of UTF-8 text. Direct push() counts drops when full; exhausted text storage truncates on UTF-8 boundaries. droppedEvents() and truncatedTexts() persist across clears. The backend pump defers pending events when event capacity is exhausted. Size text storage for your workload too. A close request does not destroy a window. Handle WindowCloseRequested , release application resources, then call destroyWindow . QuitRequested signals application shutdown. Keyboard and text # Use KeyPayload::scancode for physical bindings (USB HID values aligned with SDL3/CyPylor), keycode for layout-aware shortcuts, and localizedKeyName for labels. Physical Scancode::W is labelled \"Z\" on French AZERTY. Refresh labels on KeymapChanged . Call startTextInput(window) while editing. TextInput contains committed UTF-8; TextEditing describes IME composition and selection. Position candidates with setTextInputArea ; call stopTextInput afterward. Do not derive typed text from key-down events. Pointer and touch # LockedRelative hides/locks the cursor and reports raw unaccelerated motion.dx/dy by default; relativeMouseSystemScale=true enables system scaling. Confined restricts a logical rectangle. Normal and Hidden manage ordinary visibility. Restricted drivers can return NotSupported . Touch uses normalized 0..1 coordinates. Pinch, keyboard/mouse hot-plug and drag/drop have separate events. Pen events are discarded after SDL's mouse/touch synthesis. Actions, combos, deadzones and gamepad semantics belong to the consumer. See SDL3 sharing .",
+      "headings": [
+        {
+          "id": "queue",
+          "text": "Queue and lifetime",
+          "level": 2
+        },
+        {
+          "id": "keyboard",
+          "text": "Keyboard and text",
+          "level": 2
+        },
+        {
+          "id": "pointer",
+          "text": "Pointer and touch",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "queue",
+          "start": 21,
+          "end": 795
+        },
+        {
+          "anchor": "keyboard",
+          "start": 816,
+          "end": 1317
+        },
+        {
+          "anchor": "pointer",
+          "start": 1338,
+          "end": 1874
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/integration/sdl3"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "headless",
+      "title": "Headless simulation",
+      "description": "Simulate monitors, windows and input without a display.",
+      "section": "Manual",
+      "order": 70,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"simulation\">Select Null<a class=\"heading-anchor\" href=\"#/en/headless/simulation\" aria-label=\"Link to Select Null\">#</a></h2><p>Null is always available and needs no display or SDL3 installation. Choose it explicitly:</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyslyn<span class=\"token double-colon punctuation\">::</span>WindowSystemDesc desc<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">desc<span class=\"token punctuation\">.</span>backend <span class=\"token operator\">=</span> cyslyn<span class=\"token double-colon punctuation\">::</span>BackendKind<span class=\"token double-colon punctuation\">::</span>Null<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token keyword\">auto</span> created <span class=\"token operator\">=</span> cyslyn<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">WindowSystem</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>desc<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>created<span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\"><span class=\"token keyword\">auto</span> ws <span class=\"token operator\">=</span> std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">move</span><span class=\"token punctuation\">(</span>created<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token keyword\">auto</span><span class=\"token operator\">*</span> simulation <span class=\"token operator\">=</span> ws<span class=\"token operator\">-></span><span class=\"token function\">headless</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Include <code>cyslyn/CySlyn.h</code> and <code>&lt;utility&gt;</code>. Alternatively, <code>CYSLYN_BACKEND=null</code> selects Null when using\nautomatic backend selection. <code>headless()</code> returns null on other backends.</p>\n<h2 id=\"controls\">Simulate tasks<a class=\"heading-anchor\" href=\"#/en/headless/controls\" aria-label=\"Link to Simulate tasks\">#</a></h2><p>The default desktop is one 1920×1080, 60 Hz SDR monitor. Add/remove/update monitors and their modes,\nsimulate resize, pixel density, movement, focus, minimization, safe area or close requests.\nThese operations update state and queue the same event types consumed by application code.</p>\n<p><code>injectKey</code>, text, mouse and touch injection exercise the raw-event path.\n<code>setKeyboardLayout</code> switches Qwerty/Azerty/Qwertz simulation and emits <code>KeymapChanged</code>.\nQueued file-dialog responses and clipboard/power/theme controls support deterministic OS-service workflows.</p>\n<p>Check each returned status, pump the queue and inspect the resulting state/events. Clear old events before\neach scenario and copy text before the next clear. Multiple Null systems may coexist.</p>\n<h2 id=\"scope\">Scope<a class=\"heading-anchor\" href=\"#/en/headless/scope\" aria-label=\"Link to Scope\">#</a></h2><p>Null simulates application behavior; it does not create a native presentation surface or prove native driver,\ncompositor, HDR panel or device behavior. Vulkan surface calls return <code>NotSupported</code>.\nSwitch to SDL3 on the actual platform for native integration.</p>\n",
+      "text": "Select Null # Null is always available and needs no display or SDL3 installation. Choose it explicitly: cpp Copy cyslyn :: WindowSystemDesc desc ; desc . backend = cyslyn :: BackendKind :: Null ; auto created = cyslyn :: WindowSystem :: create ( desc ) ; if ( ! created ) return 1 ; auto ws = std :: move ( created ) . value ( ) ; auto * simulation = ws -> headless ( ) ; Include cyslyn/CySlyn.h and <utility> . Alternatively, CYSLYN_BACKEND=null selects Null when using automatic backend selection. headless() returns null on other backends. Simulate tasks # The default desktop is one 1920×1080, 60 Hz SDR monitor. Add/remove/update monitors and their modes, simulate resize, pixel density, movement, focus, minimization, safe area or close requests. These operations update state and queue the same event types consumed by application code. injectKey , text, mouse and touch injection exercise the raw-event path. setKeyboardLayout switches Qwerty/Azerty/Qwertz simulation and emits KeymapChanged . Queued file-dialog responses and clipboard/power/theme controls support deterministic OS-service workflows. Check each returned status, pump the queue and inspect the resulting state/events. Clear old events before each scenario and copy text before the next clear. Multiple Null systems may coexist. Scope # Null simulates application behavior; it does not create a native presentation surface or prove native driver, compositor, HDR panel or device behavior. Vulkan surface calls return NotSupported . Switch to SDL3 on the actual platform for native integration. cyslyn::WindowSystemDesc desc; desc.backend = cyslyn::BackendKind::Null; auto created = cyslyn::WindowSystem::create(desc); if (!created) return 1; auto ws = std::move(created).value(); auto* simulation = ws->headless();",
+      "headings": [
+        {
+          "id": "simulation",
+          "text": "Select Null",
+          "level": 2
+        },
+        {
+          "id": "controls",
+          "text": "Simulate tasks",
+          "level": 2
+        },
+        {
+          "id": "scope",
+          "text": "Scope",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "searchSections": [
+        {
+          "anchor": "simulation",
+          "start": 14,
+          "end": 542
+        },
+        {
+          "anchor": "controls",
+          "start": 560,
+          "end": 1302
+        },
+        {
+          "anchor": "scope",
+          "start": 1311,
+          "end": 1567
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyslyn::WindowSystemDesc desc;\ndesc.backend = cyslyn::BackendKind::Null;\nauto created = cyslyn::WindowSystem::create(desc);\nif (!created) return 1;\nauto ws = std::move(created).value();\nauto* simulation = ws->headless();",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "integration",
+      "title": "CMake and ownership",
+      "description": "Choose CMake targets, share SDL3 and assign resource ownership.",
+      "section": "Manual",
+      "order": 20,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"targets\">Exported targets<a class=\"heading-anchor\" href=\"#/en/integration/targets\" aria-label=\"Link to Exported targets\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">find_package</span><span class=\"token punctuation\">(</span>CySlyn <span class=\"token number\">0.1</span> CONFIG REQUIRED COMPONENTS Core VulkanSurface<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>app <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">CySlyn::CySlyn</span> <span class=\"token inserted class-name\">CySlyn::VulkanSurface</span><span class=\"token punctuation\">)</span></span></code></pre></div><table>\n<thead>\n<tr>\n<th>Target</th>\n<th>Purpose</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>CySlyn::CySlyn</code></td>\n<td>Main interface, links Core</td>\n</tr>\n<tr>\n<td><code>CySlyn::Core</code></td>\n<td>Windows, monitors, events and OS services</td>\n</tr>\n<tr>\n<td><code>CySlyn::VulkanSurface</code></td>\n<td>Optional presentation bridge</td>\n</tr>\n</tbody></table>\n<p>A superbuild can use <code>add_subdirectory(CySlyn)</code>. <code>CYSLYN_BUILD_VULKAN_SURFACE</code> controls the Vulkan target;\n<code>CYSLYN_BUILD_TESTS</code> and <code>CYSLYN_BUILD_EXAMPLES</code> enable development targets.\n<code>CYSLYN_WITH_SDL3=OFF</code> creates a Null-only library.</p>\n<h2 id=\"sdl3\">Local SDL3 and sharing<a class=\"heading-anchor\" href=\"#/en/integration/sdl3\" aria-label=\"Link to Local SDL3 and sharing\">#</a></h2><p>Resolution order: existing <code>SDL3::SDL3-static</code>, <code>CYSLYN_SDL3_SOURCE_DIR</code> cache/environment value,\n<code>third_party/sdl3/</code>, <code>../third_party/SDL3</code>, then <code>find_package(SDL3)</code>. There is no build-time download.\nThe installed package resolves the static SDL3 archive while keeping its headers private.</p>\n<p>Use one SDL3 static target with CyPylor. CySlyn holds video/events subsystem references; other SDL clients\nshould use <code>SDL_InitSubSystem</code> / <code>SDL_QuitSubSystem</code> and avoid global <code>SDL_Quit</code>. Pump CySlyn first:\nforeign gamepad/joystick, sensor, audio, camera, render and user events remain available in order.</p>\n<h2 id=\"ownership\">Resource ownership<a class=\"heading-anchor\" href=\"#/en/integration/ownership\" aria-label=\"Link to Resource ownership\">#</a></h2><p>Create and operate a <code>WindowSystem</code> on one thread, the main thread on Apple platforms. Only <code>wakeUp()</code> is\nthread-safe. SDL3 allows one live system per process; independent Null systems can coexist.</p>\n<p>The system owns windows and cursors. The application owns its rendering device, Vulkan instance, surfaces\nand swapchains. Destroy swapchains/surfaces before their window and instance. Copy queue text before clear.</p>\n<p>The CMake installation includes the complete manual under <code>share/CySlyn/Documentation</code> when the generated\nreader exists and <code>CYSLYN_INSTALL_DOCUMENTATION=ON</code>. Reading needs no Node.js.</p>\n",
+      "text": "Exported targets # cmake Copy find_package ( CySlyn 0.1 CONFIG REQUIRED COMPONENTS Core VulkanSurface ) target_link_libraries ( app PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface ) Target Purpose CySlyn::CySlyn Main interface, links Core CySlyn::Core Windows, monitors, events and OS services CySlyn::VulkanSurface Optional presentation bridge A superbuild can use add_subdirectory(CySlyn) . CYSLYN_BUILD_VULKAN_SURFACE controls the Vulkan target; CYSLYN_BUILD_TESTS and CYSLYN_BUILD_EXAMPLES enable development targets. CYSLYN_WITH_SDL3=OFF creates a Null-only library. Local SDL3 and sharing # Resolution order: existing SDL3::SDL3-static , CYSLYN_SDL3_SOURCE_DIR cache/environment value, third_party/sdl3/ , ../third_party/SDL3 , then find_package(SDL3) . There is no build-time download. The installed package resolves the static SDL3 archive while keeping its headers private. Use one SDL3 static target with CyPylor. CySlyn holds video/events subsystem references; other SDL clients should use SDL_InitSubSystem / SDL_QuitSubSystem and avoid global SDL_Quit . Pump CySlyn first: foreign gamepad/joystick, sensor, audio, camera, render and user events remain available in order. Resource ownership # Create and operate a WindowSystem on one thread, the main thread on Apple platforms. Only wakeUp() is thread-safe. SDL3 allows one live system per process; independent Null systems can coexist. The system owns windows and cursors. The application owns its rendering device, Vulkan instance, surfaces and swapchains. Destroy swapchains/surfaces before their window and instance. Copy queue text before clear. The CMake installation includes the complete manual under share/CySlyn/Documentation when the generated reader exists and CYSLYN_INSTALL_DOCUMENTATION=ON . Reading needs no Node.js. find_package(CySlyn 0.1 CONFIG REQUIRED COMPONENTS Core VulkanSurface) target_link_libraries(app PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface)",
+      "headings": [
+        {
+          "id": "targets",
+          "text": "Exported targets",
+          "level": 2
+        },
+        {
+          "id": "sdl3",
+          "text": "Local SDL3 and sharing",
+          "level": 2
+        },
+        {
+          "id": "ownership",
+          "text": "Resource ownership",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2"
+      ],
+      "searchSections": [
+        {
+          "anchor": "targets",
+          "start": 19,
+          "end": 568
+        },
+        {
+          "anchor": "sdl3",
+          "start": 594,
+          "end": 1181
+        },
+        {
+          "anchor": "ownership",
+          "start": 1203,
+          "end": 1792
+        }
+      ],
+      "languages": [
+        "cmake"
+      ],
+      "code": "find_package(CySlyn 0.1 CONFIG REQUIRED COMPONENTS Core VulkanSurface)\ntarget_link_libraries(app PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface)",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "os-services",
+      "title": "OS services and lifecycle",
+      "description": "Use native dialogs, clipboard, power and mobile lifecycle events.",
+      "section": "Manual",
+      "order": 60,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"dialogs\">Native file dialogs<a class=\"heading-anchor\" href=\"#/en/os-services/dialogs\" aria-label=\"Link to Native file dialogs\">#</a></h2><p>Include <code>cyslyn/os/FileDialog.h</code>. Set a <code>FileDialogDesc</code> with kind (<code>OpenFile</code>, <code>SaveFile</code> or\n<code>OpenFolder</code>), optional parent, title, default location and filters such as <code>{&quot;Images&quot;, &quot;png;jpg&quot;}</code>.\nCheck <code>showFileDialog(system, desc)</code> for a request ID, then keep pumping events.</p>\n<p><code>FileDialogResult</code> gives request ID, status and path count, followed by that many <code>FileDialogPath</code> events.\nRead paths through <code>queue.text(event.dialog.path)</code> and copy before clearing.\nCancellation is a normal result. Native dialogs can appear even with SDL&#39;s offscreen video driver.</p>\n<h2 id=\"desktop\">Clipboard, drops and power<a class=\"heading-anchor\" href=\"#/en/os-services/desktop\" aria-label=\"Link to Clipboard, drops and power\">#</a></h2><p>The free functions in <code>cyslyn/os/Clipboard.h</code> set/read UTF-8 clipboard text; primary selection depends on\nX11/Wayland support. Drag/drop emits <code>DropBegin</code>, positions, <code>DropFile</code>/<code>DropText</code> and <code>DropComplete</code>.\nTheir text uses the queue arena.</p>\n<p><code>powerInfo()</code> reports source, charge and remaining time when available. <code>setKeepScreenAwake</code> controls display\nsleep inhibition (enabled by default); <code>systemTheme()</code> and <code>SystemThemeChanged</code> track theme preferences.\nUnsupported native features return <code>NotSupported</code>.</p>\n<h2 id=\"lifecycle\">Mobile lifecycle and immediate callbacks<a class=\"heading-anchor\" href=\"#/en/os-services/lifecycle\" aria-label=\"Link to Mobile lifecycle and immediate callbacks\">#</a></h2><p>Set <code>WindowSystemDesc::immediateCallback</code> for events that cannot wait for the next poll, such as Android\nbackgrounding, termination or low memory, and live-resize redraws. The callback runs inside the OS pump/watch\nand may run on another thread on some platforms: keep it short and respect resource/thread ownership.</p>\n<p>On Android, release presentation resources on <code>AppWillEnterBackground</code> and recreate them after\n<code>AppDidEnterForeground</code>. The engine supplies SDLActivity Java glue and a <code>libmain.so</code> exporting <code>SDL_main</code>.\nThe native build helper alone does not package an APK or establish device compatibility.</p>\n",
+      "text": "Native file dialogs # Include cyslyn/os/FileDialog.h . Set a FileDialogDesc with kind ( OpenFile , SaveFile or OpenFolder ), optional parent, title, default location and filters such as {\"Images\", \"png;jpg\"} . Check showFileDialog(system, desc) for a request ID, then keep pumping events. FileDialogResult gives request ID, status and path count, followed by that many FileDialogPath events. Read paths through queue.text(event.dialog.path) and copy before clearing. Cancellation is a normal result. Native dialogs can appear even with SDL's offscreen video driver. Clipboard, drops and power # The free functions in cyslyn/os/Clipboard.h set/read UTF-8 clipboard text; primary selection depends on X11/Wayland support. Drag/drop emits DropBegin , positions, DropFile / DropText and DropComplete . Their text uses the queue arena. powerInfo() reports source, charge and remaining time when available. setKeepScreenAwake controls display sleep inhibition (enabled by default); systemTheme() and SystemThemeChanged track theme preferences. Unsupported native features return NotSupported . Mobile lifecycle and immediate callbacks # Set WindowSystemDesc::immediateCallback for events that cannot wait for the next poll, such as Android backgrounding, termination or low memory, and live-resize redraws. The callback runs inside the OS pump/watch and may run on another thread on some platforms: keep it short and respect resource/thread ownership. On Android, release presentation resources on AppWillEnterBackground and recreate them after AppDidEnterForeground . The engine supplies SDLActivity Java glue and a libmain.so exporting SDL_main . The native build helper alone does not package an APK or establish device compatibility.",
+      "headings": [
+        {
+          "id": "dialogs",
+          "text": "Native file dialogs",
+          "level": 2
+        },
+        {
+          "id": "desktop",
+          "text": "Clipboard, drops and power",
+          "level": 2
+        },
+        {
+          "id": "lifecycle",
+          "text": "Mobile lifecycle and immediate callbacks",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "dialogs",
+          "start": 22,
+          "end": 565
+        },
+        {
+          "anchor": "desktop",
+          "start": 595,
+          "end": 1087
+        },
+        {
+          "anchor": "lifecycle",
+          "start": 1131,
+          "end": 1731
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "overview",
+      "title": "CySlyn",
+      "description": "Start with windows, raw events and GPU surfaces.",
+      "section": "Manual",
+      "order": 0,
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"purpose\">Purpose<a class=\"heading-anchor\" href=\"#/en/overview/purpose\" aria-label=\"Link to Purpose\">#</a></h2><p>CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine.\nA private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop.\nPublic headers contain standard C++ types and opaque native/GPU handles.</p>\n<p>The consumer owns rendering, input actions and the game loop. Cyveyl can use the Vulkan surface bridge;\nCyPylor can receive raw events while sharing SDL3.</p>\n<h2 id=\"start\">Choose a task<a class=\"heading-anchor\" href=\"#/en/overview/start\" aria-label=\"Link to Choose a task\">#</a></h2><ul>\n<li><a href=\"#/en/quickstart/first-window\">Build and create a first window</a>.</li>\n<li><a href=\"#/en/integration/targets\">Choose CMake targets and share SDL3</a>.</li>\n<li><a href=\"#/en/displays/modes\">Manage windows, DPI and HDR</a>.</li>\n<li><a href=\"#/en/events/queue\">Read keyboard, mouse and text events</a>.</li>\n<li><a href=\"#/en/vulkan/surface\">Create a Vulkan surface</a>.</li>\n<li><a href=\"#/en/os-services/dialogs\">Use OS services and mobile lifecycle</a>.</li>\n<li><a href=\"#/en/headless/simulation\">Simulate a headless desktop</a>.</li>\n<li><a href=\"#/en/api/headers\">Find public APIs and error contracts</a>.</li>\n<li><a href=\"#/en/troubleshooting/backend\">Resolve common problems</a>.</li>\n</ul>\n<h2 id=\"versions\">Versions and platforms<a class=\"heading-anchor\" href=\"#/en/overview/versions\" aria-label=\"Link to Versions and platforms\">#</a></h2><table>\n<thead>\n<tr>\n<th>Component</th>\n<th>Version</th>\n<th>Role / license</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CySlyn</td>\n<td>0.1.0</td>\n<td>C++ static library, MIT</td>\n</tr>\n<tr>\n<td>SDL3</td>\n<td>3.4.2 reference backend</td>\n<td>Private OS backend, zlib</td>\n</tr>\n<tr>\n<td>CyDoc</td>\n<td>0.2.0</td>\n<td>HTML reader, MIT</td>\n</tr>\n</tbody></table>\n<p>Windows and Linux are the exercised desktop targets. Android arm64 currently has build/link coverage only.\nmacOS/iOS paths exist through SDL3 but have not been built for this publication.\nRead <a href=\"#/en/troubleshooting/platforms\">platform limitations</a> before choosing a target.</p>\n<p>Open <code>Documentation.html</code> alongside its complete <code>DocData/</code> folder. Search or Ctrl+K finds tasks and symbols;\nthe language selector switches between English and French. The library has no separate graphical editor.</p>\n",
+      "text": "Purpose # CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine. A private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop. Public headers contain standard C++ types and opaque native/GPU handles. The consumer owns rendering, input actions and the game loop. Cyveyl can use the Vulkan surface bridge; CyPylor can receive raw events while sharing SDL3. Choose a task # Build and create a first window . Choose CMake targets and share SDL3 . Manage windows, DPI and HDR . Read keyboard, mouse and text events . Create a Vulkan surface . Use OS services and mobile lifecycle . Simulate a headless desktop . Find public APIs and error contracts . Resolve common problems . Versions and platforms # Component Version Role / license CySlyn 0.1.0 C++ static library, MIT SDL3 3.4.2 reference backend Private OS backend, zlib CyDoc 0.2.0 HTML reader, MIT Windows and Linux are the exercised desktop targets. Android arm64 currently has build/link coverage only. macOS/iOS paths exist through SDL3 but have not been built for this publication. Read platform limitations before choosing a target. Open Documentation.html alongside its complete DocData/ folder. Search or Ctrl+K finds tasks and symbols; the language selector switches between English and French. The library has no separate graphical editor.",
+      "headings": [
+        {
+          "id": "purpose",
+          "text": "Purpose",
+          "level": 2
+        },
+        {
+          "id": "start",
+          "text": "Choose a task",
+          "level": 2
+        },
+        {
+          "id": "versions",
+          "text": "Versions and platforms",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "purpose",
+          "start": 10,
+          "end": 442
+        },
+        {
+          "anchor": "start",
+          "start": 459,
+          "end": 759
+        },
+        {
+          "anchor": "versions",
+          "start": 785,
+          "end": 1388
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/quickstart/first-window",
+        "#/en/integration/targets",
+        "#/en/displays/modes",
+        "#/en/events/queue",
+        "#/en/vulkan/surface",
+        "#/en/os-services/dialogs",
+        "#/en/headless/simulation",
+        "#/en/api/headers",
+        "#/en/troubleshooting/backend",
+        "#/en/troubleshooting/platforms"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "quickstart",
+      "title": "First window",
+      "description": "Build the library and create a window with checked error handling.",
+      "section": "Manual",
+      "order": 10,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"requirements\">Requirements<a class=\"heading-anchor\" href=\"#/en/quickstart/requirements\" aria-label=\"Link to Requirements\">#</a></h2><p>Use CMake 3.24+, a C++20 compiler and Python 3 for the helper scripts. Windows presets use Visual Studio 2022;\nportable presets use Ninja. Supply SDL3 sources locally through <code>CYSLYN_SDL3_SOURCE_DIR</code>, a local\n<code>third_party/sdl3/</code> checkout or an installed static SDL3 package. CySlyn never downloads SDL3 during its build.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">python scripts/build.py <span class=\"token parameter variable\">--install</span> build/install</span></code></pre></div><p>Add the install prefix to your application&#39;s <code>CMAKE_PREFIX_PATH</code> and link <a href=\"#/en/integration/targets\">the exported targets</a>.\nFor a screen-free build, select <code>windows-x64-headless</code> on Windows or <code>portable-headless</code> elsewhere.</p>\n<h2 id=\"first-window\">First window<a class=\"heading-anchor\" href=\"#/en/quickstart/first-window\" aria-label=\"Link to First window\">#</a></h2><p>Link this complete program with <code>CySlyn::CySlyn</code>. Every fallible call is checked before accessing its value.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyslyn/CySlyn.h></span></span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cstdio></span></span></span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;utility></span></span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"> </span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\"><span class=\"token keyword\">int</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\">    <span class=\"token keyword\">auto</span> created <span class=\"token operator\">=</span> cyslyn<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">WindowSystem</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>created<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L8\" data-line=\"8\">        std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fprintf</span><span class=\"token punctuation\">(</span><span class=\"token constant\">stderr</span><span class=\"token punctuation\">,</span> <span class=\"token string\">\"%s\\n\"</span><span class=\"token punctuation\">,</span> created<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">message</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L9\" data-line=\"9\">        <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L10\" data-line=\"10\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L11\" data-line=\"11\">    <span class=\"token keyword\">auto</span> ws <span class=\"token operator\">=</span> std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">move</span><span class=\"token punctuation\">(</span>created<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L12\" data-line=\"12\">    <span class=\"token keyword\">auto</span> window <span class=\"token operator\">=</span> ws<span class=\"token operator\">-></span><span class=\"token function\">createWindow</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">{</span><span class=\"token punctuation\">.</span>title <span class=\"token operator\">=</span> <span class=\"token string\">\"Hello CySlyn\"</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L13\" data-line=\"13\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>window<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L14\" data-line=\"14\">        std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fprintf</span><span class=\"token punctuation\">(</span><span class=\"token constant\">stderr</span><span class=\"token punctuation\">,</span> <span class=\"token string\">\"%s\\n\"</span><span class=\"token punctuation\">,</span> window<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">message</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L15\" data-line=\"15\">        <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L16\" data-line=\"16\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L17\" data-line=\"17\">    cyslyn<span class=\"token double-colon punctuation\">::</span>EventQueue queue<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L18\" data-line=\"18\">    <span class=\"token keyword\">bool</span> running <span class=\"token operator\">=</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L19\" data-line=\"19\">    <span class=\"token keyword\">while</span> <span class=\"token punctuation\">(</span>running<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L20\" data-line=\"20\">        queue<span class=\"token punctuation\">.</span><span class=\"token function\">clear</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L21\" data-line=\"21\">        <span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> ws<span class=\"token operator\">-></span><span class=\"token function\">waitEvents</span><span class=\"token punctuation\">(</span>queue<span class=\"token punctuation\">,</span> <span class=\"token number\">16</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L22\" data-line=\"22\">        <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L23\" data-line=\"23\">            std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fprintf</span><span class=\"token punctuation\">(</span><span class=\"token constant\">stderr</span><span class=\"token punctuation\">,</span> <span class=\"token string\">\"%s\\n\"</span><span class=\"token punctuation\">,</span> status<span class=\"token punctuation\">.</span><span class=\"token function\">message</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L24\" data-line=\"24\">            <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L25\" data-line=\"25\">        <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L26\" data-line=\"26\">        <span class=\"token keyword\">for</span> <span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> event <span class=\"token operator\">:</span> queue<span class=\"token punctuation\">.</span><span class=\"token function\">events</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L27\" data-line=\"27\">            <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span>event<span class=\"token punctuation\">.</span>type <span class=\"token operator\">==</span> cyslyn<span class=\"token double-colon punctuation\">::</span>OsEventType<span class=\"token double-colon punctuation\">::</span>QuitRequested<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L28\" data-line=\"28\">                running <span class=\"token operator\">=</span> <span class=\"token boolean\">false</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L29\" data-line=\"29\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L30\" data-line=\"30\">    <span class=\"token keyword\">return</span> <span class=\"token number\">0</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L31\" data-line=\"31\"><span class=\"token punctuation\">}</span></span></code></pre></div><p>One window should appear. Closing the last window produces <code>QuitRequested</code> by default and ends the loop.\nThe system owns its windows and destroys them at teardown. For multi-window applications, handle\n<code>WindowCloseRequested</code> and call <code>destroyWindow(event.window)</code> after application cleanup.</p>\n<h2 id=\"next\">Continue<a class=\"heading-anchor\" href=\"#/en/quickstart/next\" aria-label=\"Link to Continue\">#</a></h2><p>Operate the system on the same thread. Pump events before rendering, and use framebuffer pixels for render\ntargets. Continue with <a href=\"#/en/events/queue\">event lifetimes</a> and <a href=\"#/en/displays/dpi\">DPI</a>.\nIf creation fails, read its status message and follow <a href=\"#/en/troubleshooting/backend\">backend troubleshooting</a>.</p>\n",
+      "text": "Requirements # Use CMake 3.24+, a C++20 compiler and Python 3 for the helper scripts. Windows presets use Visual Studio 2022; portable presets use Ninja. Supply SDL3 sources locally through CYSLYN_SDL3_SOURCE_DIR , a local third_party/sdl3/ checkout or an installed static SDL3 package. CySlyn never downloads SDL3 during its build. sh Copy python scripts/build.py --install build/install Add the install prefix to your application's CMAKE_PREFIX_PATH and link the exported targets . For a screen-free build, select windows-x64-headless on Windows or portable-headless elsewhere. First window # Link this complete program with CySlyn::CySlyn . Every fallible call is checked before accessing its value. cpp Copy # include <cyslyn/CySlyn.h> # include <cstdio> # include <utility> int main ( ) { auto created = cyslyn :: WindowSystem :: create ( ) ; if ( ! created ) { std :: fprintf ( stderr , \"%s\\n\" , created . status ( ) . message ( ) ) ; return 1 ; } auto ws = std :: move ( created ) . value ( ) ; auto window = ws -> createWindow ( { . title = \"Hello CySlyn\" } ) ; if ( ! window ) { std :: fprintf ( stderr , \"%s\\n\" , window . status ( ) . message ( ) ) ; return 1 ; } cyslyn :: EventQueue queue ; bool running = true ; while ( running ) { queue . clear ( ) ; auto status = ws -> waitEvents ( queue , 16 ) ; if ( ! status ) { std :: fprintf ( stderr , \"%s\\n\" , status . message ( ) ) ; return 1 ; } for ( const auto & event : queue . events ( ) ) if ( event . type == cyslyn :: OsEventType :: QuitRequested ) running = false ; } return 0 ; } One window should appear. Closing the last window produces QuitRequested by default and ends the loop. The system owns its windows and destroys them at teardown. For multi-window applications, handle WindowCloseRequested and call destroyWindow(event.window) after application cleanup. Continue # Operate the system on the same thread. Pump events before rendering, and use framebuffer pixels for render targets. Continue with event lifetimes and DPI . If creation fails, read its status message and follow backend troubleshooting . python scripts/build.py --install build/install #include <cyslyn/CySlyn.h> #include <cstdio> #include <utility> int main() { auto created = cyslyn::WindowSystem::create(); if (!created) { std::fprintf(stderr, \"%s\\n\", created.status().message()); return 1; } auto ws = std::move(created).value(); auto window = ws->createWindow({.title = \"Hello CySlyn\"}); if (!window) { std::fprintf(stderr, \"%s\\n\", window.status().message()); return 1; } cyslyn::EventQueue queue; bool running = true; while (running) { queue.clear(); auto status = ws->waitEvents(queue, 16); if (!status) { std::fprintf(stderr, \"%s\\n\", status.message()); return 1; } for (const auto& event : queue.events()) if (event.type == cyslyn::OsEventType::QuitRequested) running = false; } return 0; }",
+      "headings": [
+        {
+          "id": "requirements",
+          "text": "Requirements",
+          "level": 2
+        },
+        {
+          "id": "first-window",
+          "text": "First window",
+          "level": 2
+        },
+        {
+          "id": "next",
+          "text": "Continue",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7",
+        "code-2-L8",
+        "code-2-L9",
+        "code-2-L10",
+        "code-2-L11",
+        "code-2-L12",
+        "code-2-L13",
+        "code-2-L14",
+        "code-2-L15",
+        "code-2-L16",
+        "code-2-L17",
+        "code-2-L18",
+        "code-2-L19",
+        "code-2-L20",
+        "code-2-L21",
+        "code-2-L22",
+        "code-2-L23",
+        "code-2-L24",
+        "code-2-L25",
+        "code-2-L26",
+        "code-2-L27",
+        "code-2-L28",
+        "code-2-L29",
+        "code-2-L30",
+        "code-2-L31"
+      ],
+      "searchSections": [
+        {
+          "anchor": "requirements",
+          "start": 15,
+          "end": 579
+        },
+        {
+          "anchor": "first-window",
+          "start": 595,
+          "end": 1831
+        },
+        {
+          "anchor": "next",
+          "start": 1843,
+          "end": 2078
+        }
+      ],
+      "languages": [
+        "bash",
+        "cpp"
+      ],
+      "code": "python scripts/build.py --install build/install\n#include <cyslyn/CySlyn.h>\n#include <cstdio>\n#include <utility>\n\nint main() {\n    auto created = cyslyn::WindowSystem::create();\n    if (!created) {\n        std::fprintf(stderr, \"%s\\n\", created.status().message());\n        return 1;\n    }\n    auto ws = std::move(created).value();\n    auto window = ws->createWindow({.title = \"Hello CySlyn\"});\n    if (!window) {\n        std::fprintf(stderr, \"%s\\n\", window.status().message());\n        return 1;\n    }\n    cyslyn::EventQueue queue;\n    bool running = true;\n    while (running) {\n        queue.clear();\n        auto status = ws->waitEvents(queue, 16);\n        if (!status) {\n            std::fprintf(stderr, \"%s\\n\", status.message());\n            return 1;\n        }\n        for (const auto& event : queue.events())\n            if (event.type == cyslyn::OsEventType::QuitRequested)\n                running = false;\n    }\n    return 0;\n}",
+      "assets": [],
+      "links": [
+        "#/en/integration/targets",
+        "#/en/events/queue",
+        "#/en/displays/dpi",
+        "#/en/troubleshooting/backend"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Troubleshooting and limitations",
+      "description": "Diagnose backend, event and platform limitations.",
+      "section": "Manual",
+      "order": 90,
+      "parent": "overview",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"backend\">Backend unavailable<a class=\"heading-anchor\" href=\"#/en/troubleshooting/backend\" aria-label=\"Link to Backend unavailable\">#</a></h2><p>If creation returns <code>BackendUnavailable</code>, read its message. Confirm SDL3 was compiled in, the requested\nvideo driver exists and a display session is accessible. Use <code>BackendKind::Null</code> for screen-free operation.\nAn explicit SDL3 request on a Null-only build cannot succeed.\nA second live SDL3 system returns <code>InvalidState</code>: share the existing system or destroy it first.</p>\n<h2 id=\"requests\">Requests ignored or unsupported<a class=\"heading-anchor\" href=\"#/en/troubleshooting/requests\" aria-label=\"Link to Requests ignored or unsupported\">#</a></h2><p>Check each returned status. Wayland positioning, opacity, icons and IME depend on compositor protocols;\nfullscreen may be asynchronous or refused. Observe events/state rather than assuming a successful request\nis already visible. Offscreen has limited monitor modes, hit testing and icons.\nFor unavailable Vulkan presentation, inspect <a href=\"#/en/vulkan/errors\">surface errors</a>.</p>\n<p>If text is missing/corrupt after a frame, copy it before <code>EventQueue::clear()</code>.\nIf counters rise, enlarge event/text capacities and pump regularly.\nIf rendering looks scaled or clipped, use framebuffer pixels rather than logical UI dimensions.</p>\n<h2 id=\"platforms\">Platform scope<a class=\"heading-anchor\" href=\"#/en/troubleshooting/platforms\" aria-label=\"Link to Platform scope\">#</a></h2><table>\n<thead>\n<tr>\n<th>Target / feature</th>\n<th>Limitation</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Windows / Linux</td>\n<td>Native behavior still depends on the installed driver/compositor</td>\n</tr>\n<tr>\n<td>Android arm64</td>\n<td>Build/link coverage only; no device/emulator run established</td>\n</tr>\n<tr>\n<td>macOS / iOS</td>\n<td>Not built or run for this publication</td>\n</tr>\n<tr>\n<td>Physical HDR panel nits</td>\n<td>DXGI on Windows; elsewhere 0 means unknown</td>\n</tr>\n<tr>\n<td>Monitor white/headroom</td>\n<td>Per-window data; defaults possible without a window on that monitor</td>\n</tr>\n<tr>\n<td>Pen</td>\n<td>Direct pen events discarded; SDL mouse/touch synthesis remains</td>\n</tr>\n<tr>\n<td>File dialogs</td>\n<td>Native and asynchronous; keep pumping, handle cancellation</td>\n</tr>\n</tbody></table>\n<p>No Alpha, Beta or Stable designation has been established for 0.1.0.\nReport reproducible problems to the <a href=\"https://github.com/MrMybal/CySlyn/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issue tracker</a>, including the\nbackend name, status message and a minimal example. Use synthetic data and omit private paths and credentials.</p>\n",
+      "text": "Backend unavailable # If creation returns BackendUnavailable , read its message. Confirm SDL3 was compiled in, the requested video driver exists and a display session is accessible. Use BackendKind::Null for screen-free operation. An explicit SDL3 request on a Null-only build cannot succeed. A second live SDL3 system returns InvalidState : share the existing system or destroy it first. Requests ignored or unsupported # Check each returned status. Wayland positioning, opacity, icons and IME depend on compositor protocols; fullscreen may be asynchronous or refused. Observe events/state rather than assuming a successful request is already visible. Offscreen has limited monitor modes, hit testing and icons. For unavailable Vulkan presentation, inspect surface errors . If text is missing/corrupt after a frame, copy it before EventQueue::clear() . If counters rise, enlarge event/text capacities and pump regularly. If rendering looks scaled or clipped, use framebuffer pixels rather than logical UI dimensions. Platform scope # Target / feature Limitation Windows / Linux Native behavior still depends on the installed driver/compositor Android arm64 Build/link coverage only; no device/emulator run established macOS / iOS Not built or run for this publication Physical HDR panel nits DXGI on Windows; elsewhere 0 means unknown Monitor white/headroom Per-window data; defaults possible without a window on that monitor Pen Direct pen events discarded; SDL mouse/touch synthesis remains File dialogs Native and asynchronous; keep pumping, handle cancellation No Alpha, Beta or Stable designation has been established for 0.1.0. Report reproducible problems to the issue tracker , including the backend name, status message and a minimal example. Use synthetic data and omit private paths and credentials.",
+      "headings": [
+        {
+          "id": "backend",
+          "text": "Backend unavailable",
+          "level": 2
+        },
+        {
+          "id": "requests",
+          "text": "Requests ignored or unsupported",
+          "level": 2
+        },
+        {
+          "id": "platforms",
+          "text": "Platform scope",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "backend",
+          "start": 22,
+          "end": 388
+        },
+        {
+          "anchor": "requests",
+          "start": 423,
+          "end": 1017
+        },
+        {
+          "anchor": "platforms",
+          "start": 1035,
+          "end": 1811
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/en/vulkan/errors",
+        "https://github.com/MrMybal/CySlyn/issues"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "vulkan",
+      "title": "Vulkan surfaces",
+      "description": "Create presentation surfaces and manage swapchain lifetime.",
+      "section": "Manual",
+      "order": 50,
+      "parent": "integration",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"surface\">Create a surface<a class=\"heading-anchor\" href=\"#/en/vulkan/surface\" aria-label=\"Link to Create a surface\">#</a></h2><p>Link <code>CySlyn::VulkanSurface</code> and include <code>cyslyn/gpu/VulkanSurface.h</code>.\nCreate the window with <code>WindowDesc::surfaceApi = SurfaceApi::Vulkan</code>; an ordinary window cannot gain this capability afterward.</p>\n<ol>\n<li>Check <code>requiredVulkanInstanceExtensions(system)</code>.</li>\n<li>Obtain <code>vulkanGetInstanceProcAddr(system)</code> and check for null before passing it to your Vulkan loader.</li>\n<li>Create your <code>VkInstance</code> with those instance extensions.</li>\n<li>Call <code>createVulkanSurface(system, window, instance)</code> and check its <code>Result</code>.</li>\n<li>Select the presentation queue and create the swapchain in renderer code.</li>\n</ol>\n<p>Public CySlyn headers need no Vulkan headers. Dispatchable handles cross as <code>void*</code>; surfaces cross as\n<code>std::uint64_t</code>. Cast back to Vulkan types in renderer code. <code>vulkanPresentationSupport</code> queries a queue family\nbefore surface creation; <code>vulkanDrawableSize</code> returns framebuffer pixels.</p>\n<p>Extension strings remain valid while the Vulkan library is loaded. Vulkan-capable windows load it implicitly;\n<code>loadVulkanLibrary</code> also accepts an optional path. Keep it loaded while dependent functions/resources are in use.</p>\n<h2 id=\"lifecycle\">Event-driven lifetime<a class=\"heading-anchor\" href=\"#/en/vulkan/lifecycle\" aria-label=\"Link to Event-driven lifetime\">#</a></h2><table>\n<thead>\n<tr>\n<th>Event / action</th>\n<th>Renderer action</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>WindowPixelSizeChanged</code></td>\n<td>Recreate the swapchain in pixels</td>\n</tr>\n<tr>\n<td>Minimized / zero extent</td>\n<td>Suspend presentation</td>\n</tr>\n<tr>\n<td>HDR / monitor change</td>\n<td>Reconsider surface format and colour space</td>\n</tr>\n<tr>\n<td>Immediate live-resize <code>WindowExposed</code>, <code>windowData.x == 1</code></td>\n<td>Redraw when appropriate</td>\n</tr>\n<tr>\n<td>Android <code>AppWillEnterBackground</code></td>\n<td>Immediately destroy swapchain and surface</td>\n</tr>\n<tr>\n<td>Android <code>AppDidEnterForeground</code></td>\n<td>Recreate surface and swapchain</td>\n</tr>\n<tr>\n<td>Teardown</td>\n<td>Destroy swapchain, surface, then window/instance</td>\n</tr>\n</tbody></table>\n<p>Use <code>destroyVulkanSurface</code> with the matching instance and allocation callbacks.\nCySlyn does not own your renderer resources. <code>examples/VulkanSurfaceBootstrap.cpp</code> demonstrates the full loop.</p>\n<h2 id=\"errors\">Errors<a class=\"heading-anchor\" href=\"#/en/vulkan/errors\" aria-label=\"Link to Errors\">#</a></h2><p>Null has no native Vulkan surface. SDL offscreen needs a suitable headless extension.\nUnavailable presentation returns <code>NotSupported</code>; a non-Vulkan window returns <code>InvalidState</code>;\na null instance returns <code>InvalidArgument</code>. Preserve driver messages for other errors.</p>\n",
+      "text": "Create a surface # Link CySlyn::VulkanSurface and include cyslyn/gpu/VulkanSurface.h . Create the window with WindowDesc::surfaceApi = SurfaceApi::Vulkan ; an ordinary window cannot gain this capability afterward. Check requiredVulkanInstanceExtensions(system) . Obtain vulkanGetInstanceProcAddr(system) and check for null before passing it to your Vulkan loader. Create your VkInstance with those instance extensions. Call createVulkanSurface(system, window, instance) and check its Result . Select the presentation queue and create the swapchain in renderer code. Public CySlyn headers need no Vulkan headers. Dispatchable handles cross as void* ; surfaces cross as std::uint64_t . Cast back to Vulkan types in renderer code. vulkanPresentationSupport queries a queue family before surface creation; vulkanDrawableSize returns framebuffer pixels. Extension strings remain valid while the Vulkan library is loaded. Vulkan-capable windows load it implicitly; loadVulkanLibrary also accepts an optional path. Keep it loaded while dependent functions/resources are in use. Event-driven lifetime # Event / action Renderer action WindowPixelSizeChanged Recreate the swapchain in pixels Minimized / zero extent Suspend presentation HDR / monitor change Reconsider surface format and colour space Immediate live-resize WindowExposed , windowData.x == 1 Redraw when appropriate Android AppWillEnterBackground Immediately destroy swapchain and surface Android AppDidEnterForeground Recreate surface and swapchain Teardown Destroy swapchain, surface, then window/instance Use destroyVulkanSurface with the matching instance and allocation callbacks. CySlyn does not own your renderer resources. examples/VulkanSurfaceBootstrap.cpp demonstrates the full loop. Errors # Null has no native Vulkan surface. SDL offscreen needs a suitable headless extension. Unavailable presentation returns NotSupported ; a non-Vulkan window returns InvalidState ; a null instance returns InvalidArgument . Preserve driver messages for other errors.",
+      "headings": [
+        {
+          "id": "surface",
+          "text": "Create a surface",
+          "level": 2
+        },
+        {
+          "id": "lifecycle",
+          "text": "Event-driven lifetime",
+          "level": 2
+        },
+        {
+          "id": "errors",
+          "text": "Errors",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "surface",
+          "start": 19,
+          "end": 1070
+        },
+        {
+          "anchor": "lifecycle",
+          "start": 1095,
+          "end": 1749
+        },
+        {
+          "anchor": "errors",
+          "start": 1759,
+          "end": 2020
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide"
+    },
+    {
+      "id": "api",
+      "title": "API publique et erreurs",
+      "description": "Retrouver les headers publics, signatures et contrats des résultats.",
+      "section": "Manuel",
+      "order": 80,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"headers\">Headers publics<a class=\"heading-anchor\" href=\"#/fr/api/headers\" aria-label=\"Lien vers Headers publics\">#</a></h2><table>\n<thead>\n<tr>\n<th>Header sous <code>cyslyn/</code></th>\n<th>Principaux points d&#39;entrée publics</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>CySlyn.h</code></td>\n<td>Inclusion globale</td>\n</tr>\n<tr>\n<td><code>window/WindowSystem.h</code></td>\n<td><code>WindowSystem::create</code>, moniteurs, fenêtres, méthodes curseur/entrée/système</td>\n</tr>\n<tr>\n<td><code>window/Window.h</code></td>\n<td><code>WindowDesc</code>, <code>WindowState</code>, modes, chrome</td>\n</tr>\n<tr>\n<td><code>events/EventQueue.h</code></td>\n<td><code>EventQueue</code>, <code>EventQueueDesc</code>, arène texte et compteurs</td>\n</tr>\n<tr>\n<td><code>events/OsEvent.h</code>, <code>events/Scancode.h</code></td>\n<td>Types/charges des événements et scancodes USB HID</td>\n</tr>\n<tr>\n<td><code>display/Monitor.h</code>, <code>display/Power.h</code></td>\n<td>Modes vidéo, HDR, alimentation et thème</td>\n</tr>\n<tr>\n<td><code>window/HeadlessControl.h</code></td>\n<td>Interface de simulation/injection</td>\n</tr>\n<tr>\n<td><code>os/Clipboard.h</code>, <code>os/FileDialog.h</code></td>\n<td>Fonctions presse-papiers et dialogues asynchrones</td>\n</tr>\n<tr>\n<td><code>gpu/VulkanSurface.h</code></td>\n<td>Loader, extensions, création/destruction de surface, support de présentation</td>\n</tr>\n<tr>\n<td><code>core/Status.h</code>, <code>core/Types.h</code>, <code>core/Version.h</code></td>\n<td>Résultat/statut, identifiants typés et version</td>\n</tr>\n</tbody></table>\n<h2 id=\"errors\">Contrat des résultats<a class=\"heading-anchor\" href=\"#/fr/api/errors\" aria-label=\"Lien vers Contrat des résultats\">#</a></h2><p>Les opérations susceptibles d&#39;échouer retournent <code>Status</code> ou <code>Result&lt;T&gt;</code>. Vérifiez <code>isOk()</code> ou la conversion\nbooléenne explicite avant <code>value()</code>, déréférencement ou accès fléché ; accéder à la valeur d&#39;un résultat en\nerreur viole le contrat. <code>status().message()</code> explique l&#39;échec. Copiez les messages à conserver : leur stockage\npar le backend peut changer au prochain appel en échec sur le même thread.</p>\n<table>\n<thead>\n<tr>\n<th>Code</th>\n<th>Signification</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>InvalidArgument</code></td>\n<td>Entrée invalide</td>\n</tr>\n<tr>\n<td><code>NotSupported</code></td>\n<td>Fonction indisponible sur ce backend/pilote</td>\n</tr>\n<tr>\n<td><code>NotFound</code></td>\n<td>Fenêtre, moniteur ou curseur inconnu</td>\n</tr>\n<tr>\n<td><code>BackendUnavailable</code></td>\n<td>Backend absent ou échec d&#39;initialisation</td>\n</tr>\n<tr>\n<td><code>OutOfMemory</code></td>\n<td>Échec d&#39;allocation</td>\n</tr>\n<tr>\n<td><code>PlatformError</code></td>\n<td>Échec natif ; examiner le message</td>\n</tr>\n<tr>\n<td><code>InvalidState</code></td>\n<td>État/cycle de vie invalide, par exemple second système SDL3</td>\n</tr>\n<tr>\n<td><code>Cancelled</code></td>\n<td>Opération annulée</td>\n</tr>\n<tr>\n<td><code>QueueFull</code></td>\n<td>Capacité épuisée</td>\n</tr>\n</tbody></table>\n<h2 id=\"signatures\">Signatures principales<a class=\"heading-anchor\" href=\"#/fr/api/signatures\" aria-label=\"Lien vers Signatures principales\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">static</span> Result<span class=\"token operator\">&lt;</span>std<span class=\"token double-colon punctuation\">::</span>unique_ptr<span class=\"token operator\">&lt;</span>WindowSystem<span class=\"token operator\">>></span> <span class=\"token function\">create</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> WindowSystemDesc<span class=\"token operator\">&amp;</span> desc <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">Result<span class=\"token operator\">&lt;</span>WindowId<span class=\"token operator\">></span> <span class=\"token function\">createWindow</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> WindowDesc<span class=\"token operator\">&amp;</span> desc<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\">Status <span class=\"token function\">destroyWindow</span><span class=\"token punctuation\">(</span>WindowId window<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\">Status <span class=\"token function\">pollEvents</span><span class=\"token punctuation\">(</span>EventQueue<span class=\"token operator\">&amp;</span> queue<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\">Status <span class=\"token function\">waitEvents</span><span class=\"token punctuation\">(</span>EventQueue<span class=\"token operator\">&amp;</span> queue<span class=\"token punctuation\">,</span> std<span class=\"token double-colon punctuation\">::</span><span class=\"token keyword\">uint32_t</span> timeoutMs<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token keyword\">void</span> <span class=\"token function\">wakeUp</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token keyword\">noexcept</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L7\" data-line=\"7\">Result<span class=\"token operator\">&lt;</span>WindowState<span class=\"token operator\">></span> <span class=\"token function\">windowState</span><span class=\"token punctuation\">(</span>WindowId window<span class=\"token punctuation\">)</span> <span class=\"token keyword\">const</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Ces membres appartiennent à <code>cyslyn::WindowSystem</code> ; les headers font autorité.\nConservez les identifiants dans leur système propriétaire, respectez <a href=\"#/fr/integration/ownership\">les threads</a>\net consultez <a href=\"#/fr/overview/start\">les guides pratiques</a> pour les paramètres et durées de vie.</p>\n",
+      "text": "Headers publics # Header sous cyslyn/ Principaux points d'entrée publics CySlyn.h Inclusion globale window/WindowSystem.h WindowSystem::create , moniteurs, fenêtres, méthodes curseur/entrée/système window/Window.h WindowDesc , WindowState , modes, chrome events/EventQueue.h EventQueue , EventQueueDesc , arène texte et compteurs events/OsEvent.h , events/Scancode.h Types/charges des événements et scancodes USB HID display/Monitor.h , display/Power.h Modes vidéo, HDR, alimentation et thème window/HeadlessControl.h Interface de simulation/injection os/Clipboard.h , os/FileDialog.h Fonctions presse-papiers et dialogues asynchrones gpu/VulkanSurface.h Loader, extensions, création/destruction de surface, support de présentation core/Status.h , core/Types.h , core/Version.h Résultat/statut, identifiants typés et version Contrat des résultats # Les opérations susceptibles d'échouer retournent Status ou Result<T> . Vérifiez isOk() ou la conversion booléenne explicite avant value() , déréférencement ou accès fléché ; accéder à la valeur d'un résultat en erreur viole le contrat. status().message() explique l'échec. Copiez les messages à conserver : leur stockage par le backend peut changer au prochain appel en échec sur le même thread. Code Signification InvalidArgument Entrée invalide NotSupported Fonction indisponible sur ce backend/pilote NotFound Fenêtre, moniteur ou curseur inconnu BackendUnavailable Backend absent ou échec d'initialisation OutOfMemory Échec d'allocation PlatformError Échec natif ; examiner le message InvalidState État/cycle de vie invalide, par exemple second système SDL3 Cancelled Opération annulée QueueFull Capacité épuisée Signatures principales # cpp Copier static Result < std :: unique_ptr < WindowSystem >> create ( const WindowSystemDesc & desc = { } ) ; Result < WindowId > createWindow ( const WindowDesc & desc ) ; Status destroyWindow ( WindowId window ) ; Status pollEvents ( EventQueue & queue ) ; Status waitEvents ( EventQueue & queue , std :: uint32_t timeoutMs ) ; void wakeUp ( ) noexcept ; Result < WindowState > windowState ( WindowId window ) const ; Ces membres appartiennent à cyslyn::WindowSystem ; les headers font autorité. Conservez les identifiants dans leur système propriétaire, respectez les threads et consultez les guides pratiques pour les paramètres et durées de vie. static Result<std::unique_ptr<WindowSystem>> create(const WindowSystemDesc& desc = {}); Result<WindowId> createWindow(const WindowDesc& desc); Status destroyWindow(WindowId window); Status pollEvents(EventQueue& queue); Status waitEvents(EventQueue& queue, std::uint32_t timeoutMs); void wakeUp() noexcept; Result<WindowState> windowState(WindowId window) const;",
+      "headings": [
+        {
+          "id": "headers",
+          "text": "Headers publics",
+          "level": 2
+        },
+        {
+          "id": "errors",
+          "text": "Contrat des résultats",
+          "level": 2
+        },
+        {
+          "id": "signatures",
+          "text": "Signatures principales",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "L7"
+      ],
+      "searchSections": [
+        {
+          "anchor": "headers",
+          "start": 18,
+          "end": 824
+        },
+        {
+          "anchor": "errors",
+          "start": 849,
+          "end": 1665
+        },
+        {
+          "anchor": "signatures",
+          "start": 1691,
+          "end": 2343
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "static Result<std::unique_ptr<WindowSystem>> create(const WindowSystemDesc& desc = {});\nResult<WindowId> createWindow(const WindowDesc& desc);\nStatus destroyWindow(WindowId window);\nStatus pollEvents(EventQueue& queue);\nStatus waitEvents(EventQueue& queue, std::uint32_t timeoutMs);\nvoid wakeUp() noexcept;\nResult<WindowState> windowState(WindowId window) const;",
+      "assets": [],
+      "links": [
+        "#/fr/integration/ownership",
+        "#/fr/overview/start"
+      ],
+      "kind": "guide",
+      "revision": "faeae7c2d1b3"
+    },
+    {
+      "id": "displays",
+      "title": "Fenêtres, DPI et HDR",
+      "description": "Choisir les modes plein écran et interpréter les dimensions et le HDR.",
+      "section": "Manuel",
+      "order": 40,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"modes\">Modes de fenêtre<a class=\"heading-anchor\" href=\"#/fr/displays/modes\" aria-label=\"Lien vers Modes de fenêtre\">#</a></h2><table>\n<thead>\n<tr>\n<th>Mode</th>\n<th>Comportement</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>Windowed</code></td>\n<td>Fenêtre ordinaire, éventuellement sans bordure ou avec chrome personnalisé</td>\n</tr>\n<tr>\n<td><code>BorderlessFullscreen</code></td>\n<td>Couvre le moniteur sans changer son mode vidéo</td>\n</tr>\n<tr>\n<td><code>ExclusiveFullscreen</code></td>\n<td>Demande une résolution et une fréquence prises en charge par le moniteur</td>\n</tr>\n</tbody></table>\n<p>Énumérez <code>displayModes(monitor)</code> ou utilisez <code>closestDisplayMode</code> pour le moniteur hébergeant la fenêtre.\nTransmettez le mode choisi à <code>setWindowMode(window, WindowMode::ExclusiveFullscreen, &amp;mode)</code>.\nLes demandes non prises en charge retournent <code>NotSupported</code> ; quitter l&#39;exclusif restaure le mode du bureau.</p>\n<p><code>refreshRateMilliHz</code> représente la fréquence rationnelle × 1000 (59940 signifie 59,94 Hz).\nLes changements peuvent être asynchrones sous X11, Wayland et macOS : observez <code>WindowEnterFullscreen</code>,\n<code>WindowLeaveFullscreen</code> et les événements de taille. Un compositeur peut refuser une demande.</p>\n<h2 id=\"dpi\">Taille logique et framebuffer<a class=\"heading-anchor\" href=\"#/fr/displays/dpi\" aria-label=\"Lien vers Taille logique et framebuffer\">#</a></h2><p>Utilisez <code>logicalSize</code> pour l&#39;interface et <code>framebufferSize</code> pour les cibles de rendu et l&#39;étendue de swapchain.\n<code>pixelDensity</code> relie pixels et unités logiques ; <code>displayScale</code> fournit l&#39;échelle d&#39;interface OS.\nLe drapeau <code>HighPixelDensity</code>, actif par défaut, demande un framebuffer pleine résolution.</p>\n<p>Écoutez <code>WindowResized</code>, <code>WindowPixelSizeChanged</code>, <code>WindowDisplayScaleChanged</code> et <code>WindowMonitorChanged</code>.\nActualisez les informations du moniteur après connexion ou changement de mode.\nLe chrome personnalisé emploie <code>CustomChromeDesc</code> ou <code>setHitTestCallback</code> pour les zones de titre/redimensionnement\net les zones réservées aux contrôles clients.</p>\n<h2 id=\"hdr\">Interprétation HDR<a class=\"heading-anchor\" href=\"#/fr/displays/hdr\" aria-label=\"Lien vers Interprétation HDR\">#</a></h2><table>\n<thead>\n<tr>\n<th>Champ</th>\n<th>Signification</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>hdrEnabled</code></td>\n<td>L&#39;OS compose actuellement cette sortie en HDR</td>\n</tr>\n<tr>\n<td><code>sdrWhiteLevel</code></td>\n<td>Blanc SDR linéaire ; multiplier par 80 pour les nits</td>\n</tr>\n<tr>\n<td><code>hdrHeadroom</code></td>\n<td>Plage disponible au-dessus du blanc SDR</td>\n</tr>\n<tr>\n<td><code>maxLuminanceNits</code> et champs associés</td>\n<td>Métadonnées de dalle Windows DXGI ; 0 signifie inconnu</td>\n</tr>\n<tr>\n<td><code>peakNits()</code></td>\n<td>Blanc SDR si HDR désactivé ; sinon pic connu ou blanc × headroom</td>\n</tr>\n</tbody></table>\n<p>SDL3 fournit blanc/headroom par fenêtre. Consultez l&#39;état de la fenêtre cible et <code>WindowHdrStateChanged</code>.\nLes informations du moniteur peuvent utiliser des valeurs par défaut lorsqu&#39;aucune fenêtre de l&#39;application ne s&#39;y trouve.\nLe moteur de rendu choisit formats, espace colorimétrique et tone mapping avec ces valeurs ; voir <a href=\"#/fr/vulkan/lifecycle\">Vulkan</a>.</p>\n",
+      "text": "Modes de fenêtre # Mode Comportement Windowed Fenêtre ordinaire, éventuellement sans bordure ou avec chrome personnalisé BorderlessFullscreen Couvre le moniteur sans changer son mode vidéo ExclusiveFullscreen Demande une résolution et une fréquence prises en charge par le moniteur Énumérez displayModes(monitor) ou utilisez closestDisplayMode pour le moniteur hébergeant la fenêtre. Transmettez le mode choisi à setWindowMode(window, WindowMode::ExclusiveFullscreen, &mode) . Les demandes non prises en charge retournent NotSupported ; quitter l'exclusif restaure le mode du bureau. refreshRateMilliHz représente la fréquence rationnelle × 1000 (59940 signifie 59,94 Hz). Les changements peuvent être asynchrones sous X11, Wayland et macOS : observez WindowEnterFullscreen , WindowLeaveFullscreen et les événements de taille. Un compositeur peut refuser une demande. Taille logique et framebuffer # Utilisez logicalSize pour l'interface et framebufferSize pour les cibles de rendu et l'étendue de swapchain. pixelDensity relie pixels et unités logiques ; displayScale fournit l'échelle d'interface OS. Le drapeau HighPixelDensity , actif par défaut, demande un framebuffer pleine résolution. Écoutez WindowResized , WindowPixelSizeChanged , WindowDisplayScaleChanged et WindowMonitorChanged . Actualisez les informations du moniteur après connexion ou changement de mode. Le chrome personnalisé emploie CustomChromeDesc ou setHitTestCallback pour les zones de titre/redimensionnement et les zones réservées aux contrôles clients. Interprétation HDR # Champ Signification hdrEnabled L'OS compose actuellement cette sortie en HDR sdrWhiteLevel Blanc SDR linéaire ; multiplier par 80 pour les nits hdrHeadroom Plage disponible au-dessus du blanc SDR maxLuminanceNits et champs associés Métadonnées de dalle Windows DXGI ; 0 signifie inconnu peakNits() Blanc SDR si HDR désactivé ; sinon pic connu ou blanc × headroom SDL3 fournit blanc/headroom par fenêtre. Consultez l'état de la fenêtre cible et WindowHdrStateChanged . Les informations du moniteur peuvent utiliser des valeurs par défaut lorsqu'aucune fenêtre de l'application ne s'y trouve. Le moteur de rendu choisit formats, espace colorimétrique et tone mapping avec ces valeurs ; voir Vulkan .",
+      "headings": [
+        {
+          "id": "modes",
+          "text": "Modes de fenêtre",
+          "level": 2
+        },
+        {
+          "id": "dpi",
+          "text": "Taille logique et framebuffer",
+          "level": 2
+        },
+        {
+          "id": "hdr",
+          "text": "Interprétation HDR",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "modes",
+          "start": 19,
+          "end": 867
+        },
+        {
+          "anchor": "dpi",
+          "start": 900,
+          "end": 1530
+        },
+        {
+          "anchor": "hdr",
+          "start": 1552,
+          "end": 2249
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/vulkan/lifecycle"
+      ],
+      "kind": "guide",
+      "revision": "cb4ea5340de8"
+    },
+    {
+      "id": "events",
+      "title": "Événements bruts et entrées",
+      "description": "Lire les entrées brutes et respecter la durée de vie des textes.",
+      "section": "Manuel",
+      "order": 30,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"queue\">File et durée de vie<a class=\"heading-anchor\" href=\"#/fr/events/queue\" aria-label=\"Lien vers File et durée de vie\">#</a></h2><p>Allouez <code>EventQueue</code> une fois, puis appelez <code>clear()</code> et <code>pollEvents(queue)</code> ou <code>waitEvents(queue, timeoutMs)</code>.\nLa collecte ajoute les événements sans vider la file. <code>OsEvent</code> est un enregistrement de 64 octets à copie triviale.\nLes références de texte pointent dans l&#39;arène : lisez-les via <code>queue.text(ref)</code> et copiez-les avant le prochain vidage.</p>\n<p>Valeurs par défaut : 4096 événements et 64 Kio de texte UTF-8. Un <code>push()</code> direct compte les pertes si la file\nest pleine ; le texte est tronqué aux frontières UTF-8 si son stockage est épuisé. <code>droppedEvents()</code> et\n<code>truncatedTexts()</code> persistent après vidage. La pompe diffère les événements restants lorsque la capacité en\névénements est épuisée. Dimensionnez également le stockage texte selon votre charge.</p>\n<p>Une demande de fermeture ne détruit pas la fenêtre. Traitez <code>WindowCloseRequested</code>, libérez les ressources\napplicatives, puis appelez <code>destroyWindow</code>. <code>QuitRequested</code> signale l&#39;arrêt de l&#39;application.</p>\n<h2 id=\"keyboard\">Clavier et texte<a class=\"heading-anchor\" href=\"#/fr/events/keyboard\" aria-label=\"Lien vers Clavier et texte\">#</a></h2><p>Utilisez <code>KeyPayload::scancode</code> pour les associations physiques (valeurs USB HID alignées sur SDL3/CyPylor),\n<code>keycode</code> pour les raccourcis dépendant de la disposition et <code>localizedKeyName</code> pour les libellés.\nLa position physique <code>Scancode::W</code> est libellée « Z » sur un AZERTY français. Actualisez-les sur <code>KeymapChanged</code>.</p>\n<p>Appelez <code>startTextInput(window)</code> pendant l&#39;édition. <code>TextInput</code> contient l&#39;UTF-8 validé ; <code>TextEditing</code> décrit\nla composition IME et sa sélection. Positionnez les candidats avec <code>setTextInputArea</code>, puis appelez\n<code>stopTextInput</code> à la fin. Ne déduisez pas le texte saisi des événements de touche.</p>\n<h2 id=\"pointer\">Pointeur et tactile<a class=\"heading-anchor\" href=\"#/fr/events/pointer\" aria-label=\"Lien vers Pointeur et tactile\">#</a></h2><p><code>LockedRelative</code> masque/verrouille le curseur et fournit par défaut les deltas bruts non accélérés <code>motion.dx/dy</code> ;\n<code>relativeMouseSystemScale=true</code> active l&#39;échelle système. <code>Confined</code> restreint un rectangle logique.\n<code>Normal</code> et <code>Hidden</code> gèrent la visibilité habituelle. Les pilotes restreints peuvent retourner <code>NotSupported</code>.</p>\n<p>Le tactile utilise des coordonnées normalisées entre 0 et 1. Pincement, connexion clavier/souris et glisser-déposer\nont leurs événements propres. Le stylet est écarté après la synthèse souris/tactile SDL. Actions, combos,\nzones mortes et sémantique des manettes relèvent du consommateur. Voir <a href=\"#/fr/integration/sdl3\">le partage SDL3</a>.</p>\n",
+      "text": "File et durée de vie # Allouez EventQueue une fois, puis appelez clear() et pollEvents(queue) ou waitEvents(queue, timeoutMs) . La collecte ajoute les événements sans vider la file. OsEvent est un enregistrement de 64 octets à copie triviale. Les références de texte pointent dans l'arène : lisez-les via queue.text(ref) et copiez-les avant le prochain vidage. Valeurs par défaut : 4096 événements et 64 Kio de texte UTF-8. Un push() direct compte les pertes si la file est pleine ; le texte est tronqué aux frontières UTF-8 si son stockage est épuisé. droppedEvents() et truncatedTexts() persistent après vidage. La pompe diffère les événements restants lorsque la capacité en événements est épuisée. Dimensionnez également le stockage texte selon votre charge. Une demande de fermeture ne détruit pas la fenêtre. Traitez WindowCloseRequested , libérez les ressources applicatives, puis appelez destroyWindow . QuitRequested signale l'arrêt de l'application. Clavier et texte # Utilisez KeyPayload::scancode pour les associations physiques (valeurs USB HID alignées sur SDL3/CyPylor), keycode pour les raccourcis dépendant de la disposition et localizedKeyName pour les libellés. La position physique Scancode::W est libellée « Z » sur un AZERTY français. Actualisez-les sur KeymapChanged . Appelez startTextInput(window) pendant l'édition. TextInput contient l'UTF-8 validé ; TextEditing décrit la composition IME et sa sélection. Positionnez les candidats avec setTextInputArea , puis appelez stopTextInput à la fin. Ne déduisez pas le texte saisi des événements de touche. Pointeur et tactile # LockedRelative masque/verrouille le curseur et fournit par défaut les deltas bruts non accélérés motion.dx/dy ; relativeMouseSystemScale=true active l'échelle système. Confined restreint un rectangle logique. Normal et Hidden gèrent la visibilité habituelle. Les pilotes restreints peuvent retourner NotSupported . Le tactile utilise des coordonnées normalisées entre 0 et 1. Pincement, connexion clavier/souris et glisser-déposer ont leurs événements propres. Le stylet est écarté après la synthèse souris/tactile SDL. Actions, combos, zones mortes et sémantique des manettes relèvent du consommateur. Voir le partage SDL3 .",
+      "headings": [
+        {
+          "id": "queue",
+          "text": "File et durée de vie",
+          "level": 2
+        },
+        {
+          "id": "keyboard",
+          "text": "Clavier et texte",
+          "level": 2
+        },
+        {
+          "id": "pointer",
+          "text": "Pointeur et tactile",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "queue",
+          "start": 23,
+          "end": 959
+        },
+        {
+          "anchor": "keyboard",
+          "start": 979,
+          "end": 1576
+        },
+        {
+          "anchor": "pointer",
+          "start": 1599,
+          "end": 2224
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/integration/sdl3"
+      ],
+      "kind": "guide",
+      "revision": "2f5cfcd816d6"
+    },
+    {
+      "id": "headless",
+      "title": "Simulation headless",
+      "description": "Simuler moniteurs, fenêtres et entrées sans écran.",
+      "section": "Manuel",
+      "order": 70,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"simulation\">Choisir Null<a class=\"heading-anchor\" href=\"#/fr/headless/simulation\" aria-label=\"Lien vers Choisir Null\">#</a></h2><p>Null est toujours disponible sans écran ni installation SDL3. Choisissez-le explicitement :</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cyslyn<span class=\"token double-colon punctuation\">::</span>WindowSystemDesc desc<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\">desc<span class=\"token punctuation\">.</span>backend <span class=\"token operator\">=</span> cyslyn<span class=\"token double-colon punctuation\">::</span>BackendKind<span class=\"token double-colon punctuation\">::</span>Null<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L3\" data-line=\"3\"><span class=\"token keyword\">auto</span> created <span class=\"token operator\">=</span> cyslyn<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">WindowSystem</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span>desc<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L4\" data-line=\"4\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>created<span class=\"token punctuation\">)</span> <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L5\" data-line=\"5\"><span class=\"token keyword\">auto</span> ws <span class=\"token operator\">=</span> std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">move</span><span class=\"token punctuation\">(</span>created<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"L6\" data-line=\"6\"><span class=\"token keyword\">auto</span><span class=\"token operator\">*</span> simulation <span class=\"token operator\">=</span> ws<span class=\"token operator\">-></span><span class=\"token function\">headless</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Incluez <code>cyslyn/CySlyn.h</code> et <code>&lt;utility&gt;</code>. Vous pouvez aussi définir <code>CYSLYN_BACKEND=null</code> avec la sélection\nautomatique du backend. <code>headless()</code> retourne un pointeur nul sur les autres backends.</p>\n<h2 id=\"controls\">Simuler des tâches<a class=\"heading-anchor\" href=\"#/fr/headless/controls\" aria-label=\"Lien vers Simuler des tâches\">#</a></h2><p>Le bureau par défaut contient un moniteur SDR 1920×1080 à 60 Hz. Ajoutez/supprimez/actualisez les moniteurs\net leurs modes, simulez redimensionnement, densité de pixels, déplacement, focus, minimisation, zone sûre ou fermeture.\nCes opérations actualisent l&#39;état et mettent en file les mêmes types d&#39;événements que le code applicatif consomme.</p>\n<p>L&#39;injection de touches, texte, souris et tactile exerce le chemin des événements bruts.\n<code>setKeyboardLayout</code> choisit une simulation Qwerty/Azerty/Qwertz et émet <code>KeymapChanged</code>.\nLes réponses de dialogue préprogrammées et contrôles presse-papiers/alimentation/thème rendent les services OS déterministes.</p>\n<p>Vérifiez chaque statut retourné, collectez la file et examinez état/événements produits. Videz les anciens\névénements avant chaque scénario et copiez les textes avant le prochain vidage. Plusieurs systèmes Null peuvent coexister.</p>\n<h2 id=\"scope\">Périmètre<a class=\"heading-anchor\" href=\"#/fr/headless/scope\" aria-label=\"Lien vers Périmètre\">#</a></h2><p>Null simule le comportement applicatif ; il ne crée pas de surface native de présentation et ne démontre pas\nle comportement d&#39;un pilote, compositeur, écran HDR ou appareil natif. Les appels de surface Vulkan retournent\n<code>NotSupported</code>. Passez à SDL3 sur la plateforme cible pour l&#39;intégration native.</p>\n",
+      "text": "Choisir Null # Null est toujours disponible sans écran ni installation SDL3. Choisissez-le explicitement : cpp Copier cyslyn :: WindowSystemDesc desc ; desc . backend = cyslyn :: BackendKind :: Null ; auto created = cyslyn :: WindowSystem :: create ( desc ) ; if ( ! created ) return 1 ; auto ws = std :: move ( created ) . value ( ) ; auto * simulation = ws -> headless ( ) ; Incluez cyslyn/CySlyn.h et <utility> . Vous pouvez aussi définir CYSLYN_BACKEND=null avec la sélection automatique du backend. headless() retourne un pointeur nul sur les autres backends. Simuler des tâches # Le bureau par défaut contient un moniteur SDR 1920×1080 à 60 Hz. Ajoutez/supprimez/actualisez les moniteurs et leurs modes, simulez redimensionnement, densité de pixels, déplacement, focus, minimisation, zone sûre ou fermeture. Ces opérations actualisent l'état et mettent en file les mêmes types d'événements que le code applicatif consomme. L'injection de touches, texte, souris et tactile exerce le chemin des événements bruts. setKeyboardLayout choisit une simulation Qwerty/Azerty/Qwertz et émet KeymapChanged . Les réponses de dialogue préprogrammées et contrôles presse-papiers/alimentation/thème rendent les services OS déterministes. Vérifiez chaque statut retourné, collectez la file et examinez état/événements produits. Videz les anciens événements avant chaque scénario et copiez les textes avant le prochain vidage. Plusieurs systèmes Null peuvent coexister. Périmètre # Null simule le comportement applicatif ; il ne crée pas de surface native de présentation et ne démontre pas le comportement d'un pilote, compositeur, écran HDR ou appareil natif. Les appels de surface Vulkan retournent NotSupported . Passez à SDL3 sur la plateforme cible pour l'intégration native. cyslyn::WindowSystemDesc desc; desc.backend = cyslyn::BackendKind::Null; auto created = cyslyn::WindowSystem::create(desc); if (!created) return 1; auto ws = std::move(created).value(); auto* simulation = ws->headless();",
+      "headings": [
+        {
+          "id": "simulation",
+          "text": "Choisir Null",
+          "level": 2
+        },
+        {
+          "id": "controls",
+          "text": "Simuler des tâches",
+          "level": 2
+        },
+        {
+          "id": "scope",
+          "text": "Périmètre",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6"
+      ],
+      "searchSections": [
+        {
+          "anchor": "simulation",
+          "start": 15,
+          "end": 564
+        },
+        {
+          "anchor": "controls",
+          "start": 586,
+          "end": 1458
+        },
+        {
+          "anchor": "scope",
+          "start": 1471,
+          "end": 1770
+        }
+      ],
+      "languages": [
+        "cpp"
+      ],
+      "code": "cyslyn::WindowSystemDesc desc;\ndesc.backend = cyslyn::BackendKind::Null;\nauto created = cyslyn::WindowSystem::create(desc);\nif (!created) return 1;\nauto ws = std::move(created).value();\nauto* simulation = ws->headless();",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "ac09a06683ef"
+    },
+    {
+      "id": "integration",
+      "title": "CMake et responsabilités",
+      "description": "Choisir les cibles CMake, partager SDL3 et définir la propriété des ressources.",
+      "section": "Manuel",
+      "order": 20,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"targets\">Cibles exportées<a class=\"heading-anchor\" href=\"#/fr/integration/targets\" aria-label=\"Lien vers Cibles exportées\">#</a></h2><div class=\"code-block\"><div class=\"code-toolbar\"><span>cmake</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cmake\"><span class=\"code-line\" id=\"L1\" data-line=\"1\"><span class=\"token keyword\">find_package</span><span class=\"token punctuation\">(</span>CySlyn <span class=\"token number\">0.1</span> CONFIG REQUIRED COMPONENTS Core VulkanSurface<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"L2\" data-line=\"2\"><span class=\"token keyword\">target_link_libraries</span><span class=\"token punctuation\">(</span>app <span class=\"token namespace\">PRIVATE</span> <span class=\"token inserted class-name\">CySlyn::CySlyn</span> <span class=\"token inserted class-name\">CySlyn::VulkanSurface</span><span class=\"token punctuation\">)</span></span></code></pre></div><table>\n<thead>\n<tr>\n<th>Cible</th>\n<th>Rôle</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>CySlyn::CySlyn</code></td>\n<td>Interface principale, lie Core</td>\n</tr>\n<tr>\n<td><code>CySlyn::Core</code></td>\n<td>Fenêtres, moniteurs, événements et services OS</td>\n</tr>\n<tr>\n<td><code>CySlyn::VulkanSurface</code></td>\n<td>Pont de présentation facultatif</td>\n</tr>\n</tbody></table>\n<p>Un projet parent peut utiliser <code>add_subdirectory(CySlyn)</code>. <code>CYSLYN_BUILD_VULKAN_SURFACE</code> contrôle la cible Vulkan ;\n<code>CYSLYN_BUILD_TESTS</code> et <code>CYSLYN_BUILD_EXAMPLES</code> activent les cibles de développement.\n<code>CYSLYN_WITH_SDL3=OFF</code> crée une bibliothèque Null seule.</p>\n<h2 id=\"sdl3\">SDL3 local et partage<a class=\"heading-anchor\" href=\"#/fr/integration/sdl3\" aria-label=\"Lien vers SDL3 local et partage\">#</a></h2><p>Ordre de résolution : cible <code>SDL3::SDL3-static</code> existante, variable cache/environnement <code>CYSLYN_SDL3_SOURCE_DIR</code>,\n<code>third_party/sdl3/</code>, <code>../third_party/SDL3</code>, puis <code>find_package(SDL3)</code>. Aucun téléchargement n&#39;a lieu pendant la compilation.\nLe paquet installé résout l&#39;archive statique SDL3 tout en gardant ses headers privés.</p>\n<p>Utilisez une seule cible SDL3 statique avec CyPylor. CySlyn détient des références vidéo/événements ; les autres\nclients SDL devraient utiliser <code>SDL_InitSubSystem</code> / <code>SDL_QuitSubSystem</code> et éviter <code>SDL_Quit</code> global. Collectez\nCySlyn en premier : les événements tiers manette/joystick, capteur, audio, caméra, rendu et utilisateur restent disponibles dans l&#39;ordre.</p>\n<h2 id=\"ownership\">Propriété des ressources<a class=\"heading-anchor\" href=\"#/fr/integration/ownership\" aria-label=\"Lien vers Propriété des ressources\">#</a></h2><p>Créez et manipulez un <code>WindowSystem</code> sur un seul thread, le principal sur les plateformes Apple. Seul <code>wakeUp()</code>\nest thread-safe. SDL3 autorise un système actif par processus ; plusieurs systèmes Null indépendants peuvent coexister.</p>\n<p>Le système possède fenêtres et curseurs. L&#39;application possède périphérique de rendu, instance Vulkan, surfaces\net swapchains. Détruisez swapchains/surfaces avant leur fenêtre et instance. Copiez les textes avant de vider la file.</p>\n<p>L&#39;installation CMake inclut le manuel complet dans <code>share/CySlyn/Documentation</code> si le lecteur généré existe et\n<code>CYSLYN_INSTALL_DOCUMENTATION=ON</code>. La lecture ne nécessite pas Node.js.</p>\n",
+      "text": "Cibles exportées # cmake Copier find_package ( CySlyn 0.1 CONFIG REQUIRED COMPONENTS Core VulkanSurface ) target_link_libraries ( app PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface ) Cible Rôle CySlyn::CySlyn Interface principale, lie Core CySlyn::Core Fenêtres, moniteurs, événements et services OS CySlyn::VulkanSurface Pont de présentation facultatif Un projet parent peut utiliser add_subdirectory(CySlyn) . CYSLYN_BUILD_VULKAN_SURFACE contrôle la cible Vulkan ; CYSLYN_BUILD_TESTS et CYSLYN_BUILD_EXAMPLES activent les cibles de développement. CYSLYN_WITH_SDL3=OFF crée une bibliothèque Null seule. SDL3 local et partage # Ordre de résolution : cible SDL3::SDL3-static existante, variable cache/environnement CYSLYN_SDL3_SOURCE_DIR , third_party/sdl3/ , ../third_party/SDL3 , puis find_package(SDL3) . Aucun téléchargement n'a lieu pendant la compilation. Le paquet installé résout l'archive statique SDL3 tout en gardant ses headers privés. Utilisez une seule cible SDL3 statique avec CyPylor. CySlyn détient des références vidéo/événements ; les autres clients SDL devraient utiliser SDL_InitSubSystem / SDL_QuitSubSystem et éviter SDL_Quit global. Collectez CySlyn en premier : les événements tiers manette/joystick, capteur, audio, caméra, rendu et utilisateur restent disponibles dans l'ordre. Propriété des ressources # Créez et manipulez un WindowSystem sur un seul thread, le principal sur les plateformes Apple. Seul wakeUp() est thread-safe. SDL3 autorise un système actif par processus ; plusieurs systèmes Null indépendants peuvent coexister. Le système possède fenêtres et curseurs. L'application possède périphérique de rendu, instance Vulkan, surfaces et swapchains. Détruisez swapchains/surfaces avant leur fenêtre et instance. Copiez les textes avant de vider la file. L'installation CMake inclut le manuel complet dans share/CySlyn/Documentation si le lecteur généré existe et CYSLYN_INSTALL_DOCUMENTATION=ON . La lecture ne nécessite pas Node.js. find_package(CySlyn 0.1 CONFIG REQUIRED COMPONENTS Core VulkanSurface) target_link_libraries(app PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface)",
+      "headings": [
+        {
+          "id": "targets",
+          "text": "Cibles exportées",
+          "level": 2
+        },
+        {
+          "id": "sdl3",
+          "text": "SDL3 local et partage",
+          "level": 2
+        },
+        {
+          "id": "ownership",
+          "text": "Propriété des ressources",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2"
+      ],
+      "searchSections": [
+        {
+          "anchor": "targets",
+          "start": 19,
+          "end": 601
+        },
+        {
+          "anchor": "sdl3",
+          "start": 626,
+          "end": 1301
+        },
+        {
+          "anchor": "ownership",
+          "start": 1329,
+          "end": 1968
+        }
+      ],
+      "languages": [
+        "cmake"
+      ],
+      "code": "find_package(CySlyn 0.1 CONFIG REQUIRED COMPONENTS Core VulkanSurface)\ntarget_link_libraries(app PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface)",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "2f2e886d362d"
+    },
+    {
+      "id": "os-services",
+      "title": "Services OS et cycle de vie",
+      "description": "Utiliser dialogues natifs, presse-papiers, alimentation et cycle de vie mobile.",
+      "section": "Manuel",
+      "order": 60,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"dialogs\">Dialogues fichiers natifs<a class=\"heading-anchor\" href=\"#/fr/os-services/dialogs\" aria-label=\"Lien vers Dialogues fichiers natifs\">#</a></h2><p>Incluez <code>cyslyn/os/FileDialog.h</code>. Renseignez un <code>FileDialogDesc</code> avec type (<code>OpenFile</code>, <code>SaveFile</code> ou\n<code>OpenFolder</code>), parent facultatif, titre, emplacement initial et filtres tels que <code>{&quot;Images&quot;, &quot;png;jpg&quot;}</code>.\nVérifiez <code>showFileDialog(system, desc)</code> pour obtenir l&#39;identifiant de requête, puis continuez à collecter les événements.</p>\n<p><code>FileDialogResult</code> fournit identifiant, statut et nombre de chemins, suivi d&#39;autant d&#39;événements <code>FileDialogPath</code>.\nLisez les chemins via <code>queue.text(event.dialog.path)</code> et copiez-les avant vidage.\nL&#39;annulation est un résultat normal. Les dialogues natifs peuvent apparaître même avec le pilote vidéo offscreen de SDL.</p>\n<h2 id=\"desktop\">Presse-papiers, dépôt et alimentation<a class=\"heading-anchor\" href=\"#/fr/os-services/desktop\" aria-label=\"Lien vers Presse-papiers, dépôt et alimentation\">#</a></h2><p>Les fonctions libres de <code>cyslyn/os/Clipboard.h</code> écrivent/lisent du texte UTF-8 ; la sélection primaire dépend\ndu support X11/Wayland. Le dépôt émet <code>DropBegin</code>, des positions, <code>DropFile</code>/<code>DropText</code> et <code>DropComplete</code>.\nLeurs textes utilisent l&#39;arène de la file.</p>\n<p><code>powerInfo()</code> fournit source, charge et durée restante si disponibles. <code>setKeepScreenAwake</code> contrôle\nl&#39;inhibition de veille d&#39;écran (active par défaut) ; <code>systemTheme()</code> et <code>SystemThemeChanged</code> suivent les\npréférences de thème. Les fonctions natives indisponibles retournent <code>NotSupported</code>.</p>\n<h2 id=\"lifecycle\">Cycle de vie mobile et callbacks immédiats<a class=\"heading-anchor\" href=\"#/fr/os-services/lifecycle\" aria-label=\"Lien vers Cycle de vie mobile et callbacks immédiats\">#</a></h2><p>Définissez <code>WindowSystemDesc::immediateCallback</code> pour les événements ne pouvant attendre le prochain poll,\ncomme le passage en arrière-plan Android, l&#39;arrêt, la mémoire faible et le rendu pendant un redimensionnement.\nLe callback s&#39;exécute dans la pompe/surveillance OS et peut employer un autre thread sur certaines plateformes :\ngardez-le court et respectez la propriété des ressources et threads.</p>\n<p>Sous Android, libérez la présentation sur <code>AppWillEnterBackground</code> et recréez-la après <code>AppDidEnterForeground</code>.\nLe moteur fournit les classes Java SDLActivity et un <code>libmain.so</code> exportant <code>SDL_main</code>.\nLe script de compilation natif seul ne produit pas d&#39;APK et ne démontre pas la compatibilité sur appareil.</p>\n",
+      "text": "Dialogues fichiers natifs # Incluez cyslyn/os/FileDialog.h . Renseignez un FileDialogDesc avec type ( OpenFile , SaveFile ou OpenFolder ), parent facultatif, titre, emplacement initial et filtres tels que {\"Images\", \"png;jpg\"} . Vérifiez showFileDialog(system, desc) pour obtenir l'identifiant de requête, puis continuez à collecter les événements. FileDialogResult fournit identifiant, statut et nombre de chemins, suivi d'autant d'événements FileDialogPath . Lisez les chemins via queue.text(event.dialog.path) et copiez-les avant vidage. L'annulation est un résultat normal. Les dialogues natifs peuvent apparaître même avec le pilote vidéo offscreen de SDL. Presse-papiers, dépôt et alimentation # Les fonctions libres de cyslyn/os/Clipboard.h écrivent/lisent du texte UTF-8 ; la sélection primaire dépend du support X11/Wayland. Le dépôt émet DropBegin , des positions, DropFile / DropText et DropComplete . Leurs textes utilisent l'arène de la file. powerInfo() fournit source, charge et durée restante si disponibles. setKeepScreenAwake contrôle l'inhibition de veille d'écran (active par défaut) ; systemTheme() et SystemThemeChanged suivent les préférences de thème. Les fonctions natives indisponibles retournent NotSupported . Cycle de vie mobile et callbacks immédiats # Définissez WindowSystemDesc::immediateCallback pour les événements ne pouvant attendre le prochain poll, comme le passage en arrière-plan Android, l'arrêt, la mémoire faible et le rendu pendant un redimensionnement. Le callback s'exécute dans la pompe/surveillance OS et peut employer un autre thread sur certaines plateformes : gardez-le court et respectez la propriété des ressources et threads. Sous Android, libérez la présentation sur AppWillEnterBackground et recréez-la après AppDidEnterForeground . Le moteur fournit les classes Java SDLActivity et un libmain.so exportant SDL_main . Le script de compilation natif seul ne produit pas d'APK et ne démontre pas la compatibilité sur appareil.",
+      "headings": [
+        {
+          "id": "dialogs",
+          "text": "Dialogues fichiers natifs",
+          "level": 2
+        },
+        {
+          "id": "desktop",
+          "text": "Presse-papiers, dépôt et alimentation",
+          "level": 2
+        },
+        {
+          "id": "lifecycle",
+          "text": "Cycle de vie mobile et callbacks immédiats",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "dialogs",
+          "start": 28,
+          "end": 661
+        },
+        {
+          "anchor": "desktop",
+          "start": 702,
+          "end": 1237
+        },
+        {
+          "anchor": "lifecycle",
+          "start": 1283,
+          "end": 1981
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "75ab80e3f543"
+    },
+    {
+      "id": "overview",
+      "title": "CySlyn",
+      "description": "Découvrir fenêtres, événements bruts et surfaces GPU.",
+      "section": "Manuel",
+      "order": 0,
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"purpose\">Rôle<a class=\"heading-anchor\" href=\"#/fr/overview/purpose\" aria-label=\"Lien vers Rôle\">#</a></h2><p>CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine.\nUn backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe.\nLes headers publics contiennent les types standard C++ et des handles natifs/GPU opaques.</p>\n<p>Le consommateur gère le rendu, les actions d&#39;entrée et la boucle du jeu. Cyveyl peut utiliser le pont de surfaces\nVulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3.</p>\n<h2 id=\"start\">Choisir une tâche<a class=\"heading-anchor\" href=\"#/fr/overview/start\" aria-label=\"Lien vers Choisir une tâche\">#</a></h2><ul>\n<li><a href=\"#/fr/quickstart/first-window\">Compiler et créer une première fenêtre</a>.</li>\n<li><a href=\"#/fr/integration/targets\">Choisir les cibles CMake et partager SDL3</a>.</li>\n<li><a href=\"#/fr/displays/modes\">Gérer fenêtres, DPI et HDR</a>.</li>\n<li><a href=\"#/fr/events/queue\">Lire les événements clavier, souris et texte</a>.</li>\n<li><a href=\"#/fr/vulkan/surface\">Créer une surface Vulkan</a>.</li>\n<li><a href=\"#/fr/os-services/dialogs\">Utiliser les services OS et le cycle de vie mobile</a>.</li>\n<li><a href=\"#/fr/headless/simulation\">Simuler un bureau headless</a>.</li>\n<li><a href=\"#/fr/api/headers\">Trouver les API publiques et contrats d&#39;erreur</a>.</li>\n<li><a href=\"#/fr/troubleshooting/backend\">Résoudre les problèmes courants</a>.</li>\n</ul>\n<h2 id=\"versions\">Versions et plateformes<a class=\"heading-anchor\" href=\"#/fr/overview/versions\" aria-label=\"Lien vers Versions et plateformes\">#</a></h2><table>\n<thead>\n<tr>\n<th>Composant</th>\n<th>Version</th>\n<th>Rôle / licence</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CySlyn</td>\n<td>0.1.0</td>\n<td>Bibliothèque statique C++, MIT</td>\n</tr>\n<tr>\n<td>SDL3</td>\n<td>3.4.2, backend de référence</td>\n<td>Backend OS privé, zlib</td>\n</tr>\n<tr>\n<td>CyDoc</td>\n<td>0.2.0</td>\n<td>Lecteur HTML, MIT</td>\n</tr>\n</tbody></table>\n<p>Windows et Linux sont les cibles de bureau exercées. Android arm64 est couvert uniquement en compilation/édition\nde liens. Les chemins macOS/iOS existent via SDL3 mais n&#39;ont pas été compilés pour cette publication.\nConsultez les <a href=\"#/fr/troubleshooting/platforms\">limites des plateformes</a> avant de choisir une cible.</p>\n<p>Ouvrez <code>Documentation.html</code> avec le dossier <code>DocData/</code> complet. La recherche ou Ctrl+K retrouve tâches et symboles ;\nle sélecteur de langue bascule entre anglais et français. La bibliothèque n&#39;a pas d&#39;éditeur graphique séparé.</p>\n",
+      "text": "Rôle # CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine. Un backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe. Les headers publics contiennent les types standard C++ et des handles natifs/GPU opaques. Le consommateur gère le rendu, les actions d'entrée et la boucle du jeu. Cyveyl peut utiliser le pont de surfaces Vulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3. Choisir une tâche # Compiler et créer une première fenêtre . Choisir les cibles CMake et partager SDL3 . Gérer fenêtres, DPI et HDR . Lire les événements clavier, souris et texte . Créer une surface Vulkan . Utiliser les services OS et le cycle de vie mobile . Simuler un bureau headless . Trouver les API publiques et contrats d'erreur . Résoudre les problèmes courants . Versions et plateformes # Composant Version Rôle / licence CySlyn 0.1.0 Bibliothèque statique C++, MIT SDL3 3.4.2, backend de référence Backend OS privé, zlib CyDoc 0.2.0 Lecteur HTML, MIT Windows et Linux sont les cibles de bureau exercées. Android arm64 est couvert uniquement en compilation/édition de liens. Les chemins macOS/iOS existent via SDL3 mais n'ont pas été compilés pour cette publication. Consultez les limites des plateformes avant de choisir une cible. Ouvrez Documentation.html avec le dossier DocData/ complet. La recherche ou Ctrl+K retrouve tâches et symboles ; le sélecteur de langue bascule entre anglais et français. La bibliothèque n'a pas d'éditeur graphique séparé.",
+      "headings": [
+        {
+          "id": "purpose",
+          "text": "Rôle",
+          "level": 2
+        },
+        {
+          "id": "start",
+          "text": "Choisir une tâche",
+          "level": 2
+        },
+        {
+          "id": "versions",
+          "text": "Versions et plateformes",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "purpose",
+          "start": 7,
+          "end": 499
+        },
+        {
+          "anchor": "start",
+          "start": 520,
+          "end": 872
+        },
+        {
+          "anchor": "versions",
+          "start": 899,
+          "end": 1565
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/quickstart/first-window",
+        "#/fr/integration/targets",
+        "#/fr/displays/modes",
+        "#/fr/events/queue",
+        "#/fr/vulkan/surface",
+        "#/fr/os-services/dialogs",
+        "#/fr/headless/simulation",
+        "#/fr/api/headers",
+        "#/fr/troubleshooting/backend",
+        "#/fr/troubleshooting/platforms"
+      ],
+      "kind": "guide",
+      "revision": "2f87a687f320"
+    },
+    {
+      "id": "quickstart",
+      "title": "Première fenêtre",
+      "description": "Compiler la bibliothèque et créer une fenêtre en vérifiant les erreurs.",
+      "section": "Manuel",
+      "order": 10,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"requirements\">Prérequis<a class=\"heading-anchor\" href=\"#/fr/quickstart/requirements\" aria-label=\"Lien vers Prérequis\">#</a></h2><p>Utilisez CMake 3.24+, un compilateur C++20 et Python 3 pour les scripts. Les presets Windows utilisent Visual\nStudio 2022 ; les presets portables utilisent Ninja. Fournissez SDL3 localement via <code>CYSLYN_SDL3_SOURCE_DIR</code>,\ndes sources dans <code>third_party/sdl3/</code> ou un paquet SDL3 statique installé. CySlyn ne télécharge jamais SDL3 pendant sa compilation.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">python scripts/build.py <span class=\"token parameter variable\">--install</span> build/install</span></code></pre></div><p>Ajoutez le préfixe d&#39;installation à <code>CMAKE_PREFIX_PATH</code> dans l&#39;application et liez <a href=\"#/fr/integration/targets\">les cibles exportées</a>.\nPour compiler sans écran, choisissez <code>windows-x64-headless</code> sous Windows ou <code>portable-headless</code> ailleurs.</p>\n<h2 id=\"first-window\">Première fenêtre<a class=\"heading-anchor\" href=\"#/fr/quickstart/first-window\" aria-label=\"Lien vers Première fenêtre\">#</a></h2><p>Liez ce programme complet à <code>CySlyn::CySlyn</code>. Chaque appel susceptible d&#39;échouer est vérifié avant l&#39;accès à sa valeur.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cyslyn/CySlyn.h></span></span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;cstdio></span></span></span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;utility></span></span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\"> </span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\"><span class=\"token keyword\">int</span> <span class=\"token function\">main</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\">    <span class=\"token keyword\">auto</span> created <span class=\"token operator\">=</span> cyslyn<span class=\"token double-colon punctuation\">::</span><span class=\"token class-name\">WindowSystem</span><span class=\"token double-colon punctuation\">::</span><span class=\"token function\">create</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>created<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L8\" data-line=\"8\">        std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fprintf</span><span class=\"token punctuation\">(</span><span class=\"token constant\">stderr</span><span class=\"token punctuation\">,</span> <span class=\"token string\">\"%s\\n\"</span><span class=\"token punctuation\">,</span> created<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">message</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L9\" data-line=\"9\">        <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L10\" data-line=\"10\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L11\" data-line=\"11\">    <span class=\"token keyword\">auto</span> ws <span class=\"token operator\">=</span> std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">move</span><span class=\"token punctuation\">(</span>created<span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">value</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L12\" data-line=\"12\">    <span class=\"token keyword\">auto</span> window <span class=\"token operator\">=</span> ws<span class=\"token operator\">-></span><span class=\"token function\">createWindow</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">{</span><span class=\"token punctuation\">.</span>title <span class=\"token operator\">=</span> <span class=\"token string\">\"Bonjour CySlyn\"</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L13\" data-line=\"13\">    <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>window<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L14\" data-line=\"14\">        std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fprintf</span><span class=\"token punctuation\">(</span><span class=\"token constant\">stderr</span><span class=\"token punctuation\">,</span> <span class=\"token string\">\"%s\\n\"</span><span class=\"token punctuation\">,</span> window<span class=\"token punctuation\">.</span><span class=\"token function\">status</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">.</span><span class=\"token function\">message</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L15\" data-line=\"15\">        <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L16\" data-line=\"16\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L17\" data-line=\"17\">    cyslyn<span class=\"token double-colon punctuation\">::</span>EventQueue queue<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L18\" data-line=\"18\">    <span class=\"token keyword\">bool</span> running <span class=\"token operator\">=</span> <span class=\"token boolean\">true</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L19\" data-line=\"19\">    <span class=\"token keyword\">while</span> <span class=\"token punctuation\">(</span>running<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L20\" data-line=\"20\">        queue<span class=\"token punctuation\">.</span><span class=\"token function\">clear</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L21\" data-line=\"21\">        <span class=\"token keyword\">auto</span> status <span class=\"token operator\">=</span> ws<span class=\"token operator\">-></span><span class=\"token function\">waitEvents</span><span class=\"token punctuation\">(</span>queue<span class=\"token punctuation\">,</span> <span class=\"token number\">16</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L22\" data-line=\"22\">        <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token operator\">!</span>status<span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span></span><span class=\"code-line\" id=\"code-2-L23\" data-line=\"23\">            std<span class=\"token double-colon punctuation\">::</span><span class=\"token function\">fprintf</span><span class=\"token punctuation\">(</span><span class=\"token constant\">stderr</span><span class=\"token punctuation\">,</span> <span class=\"token string\">\"%s\\n\"</span><span class=\"token punctuation\">,</span> status<span class=\"token punctuation\">.</span><span class=\"token function\">message</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L24\" data-line=\"24\">            <span class=\"token keyword\">return</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L25\" data-line=\"25\">        <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L26\" data-line=\"26\">        <span class=\"token keyword\">for</span> <span class=\"token punctuation\">(</span><span class=\"token keyword\">const</span> <span class=\"token keyword\">auto</span><span class=\"token operator\">&amp;</span> event <span class=\"token operator\">:</span> queue<span class=\"token punctuation\">.</span><span class=\"token function\">events</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L27\" data-line=\"27\">            <span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span>event<span class=\"token punctuation\">.</span>type <span class=\"token operator\">==</span> cyslyn<span class=\"token double-colon punctuation\">::</span>OsEventType<span class=\"token double-colon punctuation\">::</span>QuitRequested<span class=\"token punctuation\">)</span></span><span class=\"code-line\" id=\"code-2-L28\" data-line=\"28\">                running <span class=\"token operator\">=</span> <span class=\"token boolean\">false</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L29\" data-line=\"29\">    <span class=\"token punctuation\">}</span></span><span class=\"code-line\" id=\"code-2-L30\" data-line=\"30\">    <span class=\"token keyword\">return</span> <span class=\"token number\">0</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L31\" data-line=\"31\"><span class=\"token punctuation\">}</span></span></code></pre></div><p>Une fenêtre doit apparaître. Fermer la dernière fenêtre produit <code>QuitRequested</code> par défaut et termine la boucle.\nLe système possède les fenêtres et les détruit à sa fermeture. Avec plusieurs fenêtres, traitez\n<code>WindowCloseRequested</code> et appelez <code>destroyWindow(event.window)</code> après le nettoyage applicatif.</p>\n<h2 id=\"next\">Poursuivre<a class=\"heading-anchor\" href=\"#/fr/quickstart/next\" aria-label=\"Lien vers Poursuivre\">#</a></h2><p>Manipulez le système sur le même thread. Collectez les événements avant le rendu et utilisez les pixels du\nframebuffer pour les cibles de rendu. Poursuivez avec <a href=\"#/fr/events/queue\">la durée de vie des événements</a> et\n<a href=\"#/fr/displays/dpi\">les DPI</a>. Si la création échoue, lisez le message du statut et consultez\n<a href=\"#/fr/troubleshooting/backend\">le dépannage du backend</a>.</p>\n",
+      "text": "Prérequis # Utilisez CMake 3.24+, un compilateur C++20 et Python 3 pour les scripts. Les presets Windows utilisent Visual Studio 2022 ; les presets portables utilisent Ninja. Fournissez SDL3 localement via CYSLYN_SDL3_SOURCE_DIR , des sources dans third_party/sdl3/ ou un paquet SDL3 statique installé. CySlyn ne télécharge jamais SDL3 pendant sa compilation. sh Copier python scripts/build.py --install build/install Ajoutez le préfixe d'installation à CMAKE_PREFIX_PATH dans l'application et liez les cibles exportées . Pour compiler sans écran, choisissez windows-x64-headless sous Windows ou portable-headless ailleurs. Première fenêtre # Liez ce programme complet à CySlyn::CySlyn . Chaque appel susceptible d'échouer est vérifié avant l'accès à sa valeur. cpp Copier # include <cyslyn/CySlyn.h> # include <cstdio> # include <utility> int main ( ) { auto created = cyslyn :: WindowSystem :: create ( ) ; if ( ! created ) { std :: fprintf ( stderr , \"%s\\n\" , created . status ( ) . message ( ) ) ; return 1 ; } auto ws = std :: move ( created ) . value ( ) ; auto window = ws -> createWindow ( { . title = \"Bonjour CySlyn\" } ) ; if ( ! window ) { std :: fprintf ( stderr , \"%s\\n\" , window . status ( ) . message ( ) ) ; return 1 ; } cyslyn :: EventQueue queue ; bool running = true ; while ( running ) { queue . clear ( ) ; auto status = ws -> waitEvents ( queue , 16 ) ; if ( ! status ) { std :: fprintf ( stderr , \"%s\\n\" , status . message ( ) ) ; return 1 ; } for ( const auto & event : queue . events ( ) ) if ( event . type == cyslyn :: OsEventType :: QuitRequested ) running = false ; } return 0 ; } Une fenêtre doit apparaître. Fermer la dernière fenêtre produit QuitRequested par défaut et termine la boucle. Le système possède les fenêtres et les détruit à sa fermeture. Avec plusieurs fenêtres, traitez WindowCloseRequested et appelez destroyWindow(event.window) après le nettoyage applicatif. Poursuivre # Manipulez le système sur le même thread. Collectez les événements avant le rendu et utilisez les pixels du framebuffer pour les cibles de rendu. Poursuivez avec la durée de vie des événements et les DPI . Si la création échoue, lisez le message du statut et consultez le dépannage du backend . python scripts/build.py --install build/install #include <cyslyn/CySlyn.h> #include <cstdio> #include <utility> int main() { auto created = cyslyn::WindowSystem::create(); if (!created) { std::fprintf(stderr, \"%s\\n\", created.status().message()); return 1; } auto ws = std::move(created).value(); auto window = ws->createWindow({.title = \"Bonjour CySlyn\"}); if (!window) { std::fprintf(stderr, \"%s\\n\", window.status().message()); return 1; } cyslyn::EventQueue queue; bool running = true; while (running) { queue.clear(); auto status = ws->waitEvents(queue, 16); if (!status) { std::fprintf(stderr, \"%s\\n\", status.message()); return 1; } for (const auto& event : queue.events()) if (event.type == cyslyn::OsEventType::QuitRequested) running = false; } return 0; }",
+      "headings": [
+        {
+          "id": "requirements",
+          "text": "Prérequis",
+          "level": 2
+        },
+        {
+          "id": "first-window",
+          "text": "Première fenêtre",
+          "level": 2
+        },
+        {
+          "id": "next",
+          "text": "Poursuivre",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7",
+        "code-2-L8",
+        "code-2-L9",
+        "code-2-L10",
+        "code-2-L11",
+        "code-2-L12",
+        "code-2-L13",
+        "code-2-L14",
+        "code-2-L15",
+        "code-2-L16",
+        "code-2-L17",
+        "code-2-L18",
+        "code-2-L19",
+        "code-2-L20",
+        "code-2-L21",
+        "code-2-L22",
+        "code-2-L23",
+        "code-2-L24",
+        "code-2-L25",
+        "code-2-L26",
+        "code-2-L27",
+        "code-2-L28",
+        "code-2-L29",
+        "code-2-L30",
+        "code-2-L31"
+      ],
+      "searchSections": [
+        {
+          "anchor": "requirements",
+          "start": 12,
+          "end": 623
+        },
+        {
+          "anchor": "first-window",
+          "start": 643,
+          "end": 1907
+        },
+        {
+          "anchor": "next",
+          "start": 1921,
+          "end": 2214
+        }
+      ],
+      "languages": [
+        "bash",
+        "cpp"
+      ],
+      "code": "python scripts/build.py --install build/install\n#include <cyslyn/CySlyn.h>\n#include <cstdio>\n#include <utility>\n\nint main() {\n    auto created = cyslyn::WindowSystem::create();\n    if (!created) {\n        std::fprintf(stderr, \"%s\\n\", created.status().message());\n        return 1;\n    }\n    auto ws = std::move(created).value();\n    auto window = ws->createWindow({.title = \"Bonjour CySlyn\"});\n    if (!window) {\n        std::fprintf(stderr, \"%s\\n\", window.status().message());\n        return 1;\n    }\n    cyslyn::EventQueue queue;\n    bool running = true;\n    while (running) {\n        queue.clear();\n        auto status = ws->waitEvents(queue, 16);\n        if (!status) {\n            std::fprintf(stderr, \"%s\\n\", status.message());\n            return 1;\n        }\n        for (const auto& event : queue.events())\n            if (event.type == cyslyn::OsEventType::QuitRequested)\n                running = false;\n    }\n    return 0;\n}",
+      "assets": [],
+      "links": [
+        "#/fr/integration/targets",
+        "#/fr/events/queue",
+        "#/fr/displays/dpi",
+        "#/fr/troubleshooting/backend"
+      ],
+      "kind": "guide",
+      "revision": "802fbb5ed3c4"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Dépannage et limites",
+      "description": "Diagnostiquer les limites des backends, événements et plateformes.",
+      "section": "Manuel",
+      "order": 90,
+      "parent": "overview",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"backend\">Backend indisponible<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/backend\" aria-label=\"Lien vers Backend indisponible\">#</a></h2><p>Si la création retourne <code>BackendUnavailable</code>, lisez son message. Vérifiez que SDL3 est compilé, que le pilote\nvidéo demandé existe et qu&#39;une session d&#39;affichage est accessible. Utilisez <code>BackendKind::Null</code> sans écran.\nUne demande SDL3 explicite ne peut pas réussir avec une compilation Null seule.\nUn second système SDL3 actif retourne <code>InvalidState</code> : partagez l&#39;existant ou détruisez-le d&#39;abord.</p>\n<h2 id=\"requests\">Demandes ignorées ou non prises en charge<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/requests\" aria-label=\"Lien vers Demandes ignorées ou non prises en charge\">#</a></h2><p>Vérifiez chaque statut. Sous Wayland, positionnement, opacité, icônes et IME dépendent des protocoles du\ncompositeur ; le plein écran peut être asynchrone ou refusé. Observez événements/état plutôt que de supposer\nqu&#39;une demande acceptée est déjà visible. Offscreen limite modes vidéo, hit-test et icônes.\nPour Vulkan indisponible, examinez <a href=\"#/fr/vulkan/errors\">les erreurs de surface</a>.</p>\n<p>Si le texte manque ou devient invalide après une image, copiez-le avant <code>EventQueue::clear()</code>.\nSi les compteurs augmentent, agrandissez les capacités événements/texte et collectez régulièrement.\nSi le rendu est étiré ou tronqué, utilisez les pixels du framebuffer plutôt que les dimensions logiques d&#39;interface.</p>\n<h2 id=\"platforms\">Périmètre des plateformes<a class=\"heading-anchor\" href=\"#/fr/troubleshooting/platforms\" aria-label=\"Lien vers Périmètre des plateformes\">#</a></h2><table>\n<thead>\n<tr>\n<th>Cible / fonction</th>\n<th>Limite</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>Windows / Linux</td>\n<td>Le comportement natif dépend toujours du pilote/compositeur installé</td>\n</tr>\n<tr>\n<td>Android arm64</td>\n<td>Couverture compilation/édition de liens seule ; aucune exécution sur appareil/émulateur établie</td>\n</tr>\n<tr>\n<td>macOS / iOS</td>\n<td>Non compilés et non exécutés pour cette publication</td>\n</tr>\n<tr>\n<td>Nits physiques de la dalle HDR</td>\n<td>DXGI sous Windows ; ailleurs 0 signifie inconnu</td>\n</tr>\n<tr>\n<td>Blanc/headroom du moniteur</td>\n<td>Données par fenêtre ; valeurs par défaut possibles sans fenêtre sur le moniteur</td>\n</tr>\n<tr>\n<td>Stylet</td>\n<td>Événements directs écartés ; synthèse souris/tactile SDL conservée</td>\n</tr>\n<tr>\n<td>Dialogues fichiers</td>\n<td>Natifs et asynchrones ; continuer la collecte et gérer l&#39;annulation</td>\n</tr>\n</tbody></table>\n<p>Aucun statut Alpha, Beta ou Stable n&#39;a été établi pour la version 0.1.0.\nSignalez les problèmes reproductibles dans le <a href=\"https://github.com/MrMybal/CySlyn/issues\" target=\"_blank\" rel=\"noopener noreferrer\">suivi</a>, avec le nom du\nbackend, le message du statut et un exemple minimal. Employez des données fictives et omettez chemins privés et identifiants.</p>\n",
+      "text": "Backend indisponible # Si la création retourne BackendUnavailable , lisez son message. Vérifiez que SDL3 est compilé, que le pilote vidéo demandé existe et qu'une session d'affichage est accessible. Utilisez BackendKind::Null sans écran. Une demande SDL3 explicite ne peut pas réussir avec une compilation Null seule. Un second système SDL3 actif retourne InvalidState : partagez l'existant ou détruisez-le d'abord. Demandes ignorées ou non prises en charge # Vérifiez chaque statut. Sous Wayland, positionnement, opacité, icônes et IME dépendent des protocoles du compositeur ; le plein écran peut être asynchrone ou refusé. Observez événements/état plutôt que de supposer qu'une demande acceptée est déjà visible. Offscreen limite modes vidéo, hit-test et icônes. Pour Vulkan indisponible, examinez les erreurs de surface . Si le texte manque ou devient invalide après une image, copiez-le avant EventQueue::clear() . Si les compteurs augmentent, agrandissez les capacités événements/texte et collectez régulièrement. Si le rendu est étiré ou tronqué, utilisez les pixels du framebuffer plutôt que les dimensions logiques d'interface. Périmètre des plateformes # Cible / fonction Limite Windows / Linux Le comportement natif dépend toujours du pilote/compositeur installé Android arm64 Couverture compilation/édition de liens seule ; aucune exécution sur appareil/émulateur établie macOS / iOS Non compilés et non exécutés pour cette publication Nits physiques de la dalle HDR DXGI sous Windows ; ailleurs 0 signifie inconnu Blanc/headroom du moniteur Données par fenêtre ; valeurs par défaut possibles sans fenêtre sur le moniteur Stylet Événements directs écartés ; synthèse souris/tactile SDL conservée Dialogues fichiers Natifs et asynchrones ; continuer la collecte et gérer l'annulation Aucun statut Alpha, Beta ou Stable n'a été établi pour la version 0.1.0. Signalez les problèmes reproductibles dans le suivi , avec le nom du backend, le message du statut et un exemple minimal. Employez des données fictives et omettez chemins privés et identifiants.",
+      "headings": [
+        {
+          "id": "backend",
+          "text": "Backend indisponible",
+          "level": 2
+        },
+        {
+          "id": "requests",
+          "text": "Demandes ignorées ou non prises en charge",
+          "level": 2
+        },
+        {
+          "id": "platforms",
+          "text": "Périmètre des plateformes",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "backend",
+          "start": 23,
+          "end": 415
+        },
+        {
+          "anchor": "requests",
+          "start": 460,
+          "end": 1136
+        },
+        {
+          "anchor": "platforms",
+          "start": 1165,
+          "end": 2062
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [
+        "#/fr/vulkan/errors",
+        "https://github.com/MrMybal/CySlyn/issues"
+      ],
+      "kind": "guide",
+      "revision": "5b5f400c950c"
+    },
+    {
+      "id": "vulkan",
+      "title": "Surfaces Vulkan",
+      "description": "Créer les surfaces de présentation et gérer les swapchains.",
+      "section": "Manuel",
+      "order": 50,
+      "parent": "integration",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"surface\">Créer une surface<a class=\"heading-anchor\" href=\"#/fr/vulkan/surface\" aria-label=\"Lien vers Créer une surface\">#</a></h2><p>Liez <code>CySlyn::VulkanSurface</code> et incluez <code>cyslyn/gpu/VulkanSurface.h</code>.\nCréez la fenêtre avec <code>WindowDesc::surfaceApi = SurfaceApi::Vulkan</code> ; une fenêtre ordinaire ne peut pas obtenir cette capacité ensuite.</p>\n<ol>\n<li>Vérifiez <code>requiredVulkanInstanceExtensions(system)</code>.</li>\n<li>Obtenez <code>vulkanGetInstanceProcAddr(system)</code> et vérifiez qu&#39;il n&#39;est pas nul avant de le transmettre au loader Vulkan.</li>\n<li>Créez votre <code>VkInstance</code> avec ces extensions d&#39;instance.</li>\n<li>Appelez <code>createVulkanSurface(system, window, instance)</code> et vérifiez son <code>Result</code>.</li>\n<li>Sélectionnez la file de présentation et créez la swapchain dans le moteur de rendu.</li>\n</ol>\n<p>Les headers publics CySlyn ne nécessitent pas de headers Vulkan. Les handles dispatchables transitent en <code>void*</code> ;\nles surfaces en <code>std::uint64_t</code>. Reconvertissez-les dans le moteur de rendu. <code>vulkanPresentationSupport</code>\ninterroge une famille de files avant création de surface ; <code>vulkanDrawableSize</code> retourne les pixels du framebuffer.</p>\n<p>Les chaînes d&#39;extensions restent valides tant que la bibliothèque Vulkan est chargée. Les fenêtres Vulkan la\nchargent implicitement ; <code>loadVulkanLibrary</code> accepte aussi un chemin facultatif. Gardez-la chargée pendant\nl&#39;utilisation des fonctions/ressources dépendantes.</p>\n<h2 id=\"lifecycle\">Durée de vie pilotée par les événements<a class=\"heading-anchor\" href=\"#/fr/vulkan/lifecycle\" aria-label=\"Lien vers Durée de vie pilotée par les événements\">#</a></h2><table>\n<thead>\n<tr>\n<th>Événement / action</th>\n<th>Action du moteur de rendu</th>\n</tr>\n</thead>\n<tbody><tr>\n<td><code>WindowPixelSizeChanged</code></td>\n<td>Recréer la swapchain en pixels</td>\n</tr>\n<tr>\n<td>Minimisation / étendue nulle</td>\n<td>Suspendre la présentation</td>\n</tr>\n<tr>\n<td>Changement HDR / moniteur</td>\n<td>Réévaluer format de surface et espace colorimétrique</td>\n</tr>\n<tr>\n<td><code>WindowExposed</code> immédiat pendant le redimensionnement, <code>windowData.x == 1</code></td>\n<td>Redessiner si nécessaire</td>\n</tr>\n<tr>\n<td>Android <code>AppWillEnterBackground</code></td>\n<td>Détruire immédiatement swapchain et surface</td>\n</tr>\n<tr>\n<td>Android <code>AppDidEnterForeground</code></td>\n<td>Recréer surface et swapchain</td>\n</tr>\n<tr>\n<td>Destruction</td>\n<td>Détruire swapchain, surface, puis fenêtre/instance</td>\n</tr>\n</tbody></table>\n<p>Utilisez <code>destroyVulkanSurface</code> avec l&#39;instance et les callbacks d&#39;allocation correspondants.\nCySlyn ne possède pas vos ressources de rendu. <code>examples/VulkanSurfaceBootstrap.cpp</code> illustre la boucle complète.</p>\n<h2 id=\"errors\">Erreurs<a class=\"heading-anchor\" href=\"#/fr/vulkan/errors\" aria-label=\"Lien vers Erreurs\">#</a></h2><p>Null n&#39;a pas de surface Vulkan native. SDL offscreen exige une extension headless adaptée.\nLa présentation indisponible retourne <code>NotSupported</code> ; une fenêtre non Vulkan retourne <code>InvalidState</code> ;\nune instance nulle retourne <code>InvalidArgument</code>. Conservez les messages du pilote pour les autres erreurs.</p>\n",
+      "text": "Créer une surface # Liez CySlyn::VulkanSurface et incluez cyslyn/gpu/VulkanSurface.h . Créez la fenêtre avec WindowDesc::surfaceApi = SurfaceApi::Vulkan ; une fenêtre ordinaire ne peut pas obtenir cette capacité ensuite. Vérifiez requiredVulkanInstanceExtensions(system) . Obtenez vulkanGetInstanceProcAddr(system) et vérifiez qu'il n'est pas nul avant de le transmettre au loader Vulkan. Créez votre VkInstance avec ces extensions d'instance. Appelez createVulkanSurface(system, window, instance) et vérifiez son Result . Sélectionnez la file de présentation et créez la swapchain dans le moteur de rendu. Les headers publics CySlyn ne nécessitent pas de headers Vulkan. Les handles dispatchables transitent en void* ; les surfaces en std::uint64_t . Reconvertissez-les dans le moteur de rendu. vulkanPresentationSupport interroge une famille de files avant création de surface ; vulkanDrawableSize retourne les pixels du framebuffer. Les chaînes d'extensions restent valides tant que la bibliothèque Vulkan est chargée. Les fenêtres Vulkan la chargent implicitement ; loadVulkanLibrary accepte aussi un chemin facultatif. Gardez-la chargée pendant l'utilisation des fonctions/ressources dépendantes. Durée de vie pilotée par les événements # Événement / action Action du moteur de rendu WindowPixelSizeChanged Recréer la swapchain en pixels Minimisation / étendue nulle Suspendre la présentation Changement HDR / moniteur Réévaluer format de surface et espace colorimétrique WindowExposed immédiat pendant le redimensionnement, windowData.x == 1 Redessiner si nécessaire Android AppWillEnterBackground Détruire immédiatement swapchain et surface Android AppDidEnterForeground Recréer surface et swapchain Destruction Détruire swapchain, surface, puis fenêtre/instance Utilisez destroyVulkanSurface avec l'instance et les callbacks d'allocation correspondants. CySlyn ne possède pas vos ressources de rendu. examples/VulkanSurfaceBootstrap.cpp illustre la boucle complète. Erreurs # Null n'a pas de surface Vulkan native. SDL offscreen exige une extension headless adaptée. La présentation indisponible retourne NotSupported ; une fenêtre non Vulkan retourne InvalidState ; une instance nulle retourne InvalidArgument . Conservez les messages du pilote pour les autres erreurs.",
+      "headings": [
+        {
+          "id": "surface",
+          "text": "Créer une surface",
+          "level": 2
+        },
+        {
+          "id": "lifecycle",
+          "text": "Durée de vie pilotée par les événements",
+          "level": 2
+        },
+        {
+          "id": "errors",
+          "text": "Erreurs",
+          "level": 2
+        }
+      ],
+      "anchors": [],
+      "searchSections": [
+        {
+          "anchor": "surface",
+          "start": 20,
+          "end": 1201
+        },
+        {
+          "anchor": "lifecycle",
+          "start": 1244,
+          "end": 1973
+        },
+        {
+          "anchor": "errors",
+          "start": 1984,
+          "end": 2278
+        }
+      ],
+      "languages": [],
+      "code": "",
+      "assets": [],
+      "links": [],
+      "kind": "guide",
+      "revision": "ba3210dbdbea"
+    }
+  ]
+}

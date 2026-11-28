@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
+*.zip binary
+
+# Preserve the upstream license bytes and whitespace.
+third_party/licenses/SDL3-zlib.txt -text -whitespace

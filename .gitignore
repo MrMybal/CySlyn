@@ -1,0 +1,29 @@
+/build/
+/out/
+/.vs/
+/.vscode/
+/.idea/
+CMakeUserPresets.json
+compile_commands.json
+*.user
+__pycache__/
+# Optional vendored SDL3 copy (prefer CYSLYN_SDL3_SOURCE_DIR / ../third_party/SDL3)
+/third_party/sdl3/
+
+# Local tooling, work records and credentials
+node_modules/
+/.CyDocBuild/.cache/
+/.CyDocBuild/internal/
+/.codex/
+/.agents/
+/.claude/
+AGENTS.md
+CLAUDE.md
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+/docs/Validation.md
+/docs/ExecutionPlan.md

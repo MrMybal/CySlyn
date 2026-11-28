@@ -1,0 +1,31 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+set(CySlyn_HAS_SDL3 @CYSLYN_HAS_SDL3@)
+set(CySlyn_HAS_VULKAN_SURFACE @CYSLYN_BUILD_VULKAN_SURFACE@)
+set(CySlyn_SDL3_VERSION "@CYSLYN_SDL3_VERSION@")
+
+# CySlyn::Core links SDL3::SDL3-static privately ($<LINK_ONLY:...>): consumers only need the archive, never the
+# headers. Reuse an SDL3::SDL3-static already provided by the consumer (e.g. CyPylor in Cyngine) so a single
+# SDL3 instance is linked; otherwise look next to this package first (installed by CySlyn), then the prefix path.
+if(CySlyn_HAS_SDL3 AND NOT TARGET SDL3::SDL3-static)
+    find_dependency(SDL3 CONFIG COMPONENTS SDL3-static
+        HINTS "${CMAKE_CURRENT_LIST_DIR}/../SDL3" "${PACKAGE_PREFIX_DIR}")
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/CySlynTargets.cmake")
+
+set(CySlyn_COMPONENTS Core CySlyn)
+if(CySlyn_HAS_VULKAN_SURFACE)
+    list(APPEND CySlyn_COMPONENTS VulkanSurface)
+endif()
+foreach(_cyslyn_comp IN LISTS CySlyn_FIND_COMPONENTS)
+    if(TARGET CySlyn::${_cyslyn_comp})
+        set(CySlyn_${_cyslyn_comp}_FOUND TRUE)
+    else()
+        set(CySlyn_${_cyslyn_comp}_FOUND FALSE)
+    endif()
+endforeach()
+
+check_required_components(CySlyn)
