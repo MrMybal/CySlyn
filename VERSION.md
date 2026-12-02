@@ -2,6 +2,12 @@
 
 [Français](VERSION.fr.md)
 
+## Unreleased
+
+- Optional `CYSLYN_TRACE` integration with a common CyInsightLib runtime, private scopes for window/event/OS/Vulkan operations,
+  queue pressure metrics and a host-owned capture example.
+- Tracing presets and installed-package resolution; disabled builds need no CyInsightLib SDK or runtime.
+
 ## 0.1.0 (2026-11-28)
 
 - Initial standalone C++20 windowing / display / OS-lifecycle / GPU-surface library for Cyngine (MIT).

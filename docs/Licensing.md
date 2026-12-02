@@ -37,6 +37,12 @@ standard) and SDL's short key-name strings; the generated files carry the zlib a
 
 ## Other dependencies
 
+CyInsightLib 0.1.0 (revision `fc67532b4e4d4a848820e537b594ccb003ef3895`) is an optional MIT tracing runtime,
+used only with `CYSLYN_TRACE=ON`. Its unmodified license is in
+[`third_party/licenses/CyInsightLib-MIT.txt`](../third_party/licenses/CyInsightLib-MIT.txt) and is installed with
+instrumented CySlyn packages. The application supplies one common runtime and owns its session. CySlyn does
+not instrument SDL3 or other dependencies. See the [tracing guide](../Documentation/Documentation.html#/en/tracing).
+
 | Component | Used by | Licence | Shipped? |
 | --- | --- | --- | --- |
 | Vulkan-Headers | tests and `VulkanSurfaceBootstrap` example only (auto-detected from Cyveyl/CyFold or `CYSLYN_VULKAN_HEADERS_DIR`) | Apache-2.0 OR MIT | no — the library never includes `vulkan.h` |

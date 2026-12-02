@@ -70,6 +70,22 @@
         "CYSLYN_WITH_SDL3": "OFF",
         "CYSLYN_BUILD_TESTS": "ON"
       }
+    },
+    {
+      "name": "windows-x64-trace",
+      "inherits": "windows-x64-tests",
+      "binaryDir": "${sourceDir}/build/windows-x64-trace",
+      "cacheVariables": {
+        "CYSLYN_TRACE": "ON"
+      }
+    },
+    {
+      "name": "portable-trace",
+      "inherits": "portable-tests",
+      "binaryDir": "${sourceDir}/build/portable-trace",
+      "cacheVariables": {
+        "CYSLYN_TRACE": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -80,13 +96,17 @@
     { "name": "portable", "configurePreset": "portable" },
     { "name": "portable-tests", "configurePreset": "portable-tests" },
     { "name": "portable-asan", "configurePreset": "portable-asan" },
-    { "name": "portable-headless", "configurePreset": "portable-headless" }
+    { "name": "portable-headless", "configurePreset": "portable-headless" },
+    { "name": "windows-x64-trace", "configurePreset": "windows-x64-trace", "configuration": "Release" },
+    { "name": "portable-trace", "configurePreset": "portable-trace" }
   ],
   "testPresets": [
     { "name": "windows-x64-tests", "configurePreset": "windows-x64-tests", "configuration": "Release", "output": { "outputOnFailure": true } },
     { "name": "windows-x64-headless", "configurePreset": "windows-x64-headless", "configuration": "Release", "output": { "outputOnFailure": true } },
     { "name": "portable-tests", "configurePreset": "portable-tests", "output": { "outputOnFailure": true } },
     { "name": "portable-asan", "configurePreset": "portable-asan", "output": { "outputOnFailure": true } },
-    { "name": "portable-headless", "configurePreset": "portable-headless", "output": { "outputOnFailure": true } }
+    { "name": "portable-headless", "configurePreset": "portable-headless", "output": { "outputOnFailure": true } },
+    { "name": "windows-x64-trace", "configurePreset": "windows-x64-trace", "output": {"outputOnFailure": true}, "configuration": "Release" },
+    { "name": "portable-trace", "configurePreset": "portable-trace", "output": {"outputOnFailure": true} }
   ]
 }

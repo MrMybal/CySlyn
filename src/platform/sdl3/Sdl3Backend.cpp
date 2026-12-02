@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 MrMybal CyberAlien
 #include "Sdl3Backend.h"
+#include "../../core/Trace.h"
 
 #include <algorithm>
 #include <atomic>
@@ -162,6 +163,7 @@ DisplayMode toDisplayMode(const SDL_DisplayMode& mode) noexcept {
 Sdl3Backend::Sdl3Backend(const WindowSystemDesc& desc) : desc_(desc) {}
 
 Status Sdl3Backend::initialize() {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.initialize");
     if (gBackendAlive.exchange(true)) {
         return Status(StatusCode::InvalidState, "Only one SDL3 WindowSystem may be alive per process");
     }
@@ -196,6 +198,7 @@ Status Sdl3Backend::initialize() {
 }
 
 Sdl3Backend::~Sdl3Backend() {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.destroy");
     if (initialized_) {
         for (auto& [id, w] : windows_) SDL_DestroyWindow(w->window);
         windows_.clear();
@@ -224,6 +227,7 @@ const Sdl3Window* Sdl3Backend::find(WindowId id) const noexcept {
 
 // --- Monitors ---------------------------------------------------------------------------------------
 MonitorInfo Sdl3Backend::describeMonitor(SDL_DisplayID display) const {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.describeMonitor");
     MonitorInfo info;
     info.id = MonitorId{display};
     if (const char* n = SDL_GetDisplayName(display)) info.name = n;
@@ -330,6 +334,7 @@ SDL_HitTestResult SDLCALL Sdl3Backend::hitTestTrampoline(SDL_Window* window, con
 }
 
 Result<WindowId> Sdl3Backend::createWindow(const WindowDesc& desc) {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.createWindow");
     if (desc.mode == WindowMode::Windowed && desc.size.isEmpty()) {
         return Status(StatusCode::InvalidArgument, "Window size must be non-zero");
     }
@@ -395,6 +400,7 @@ Result<WindowId> Sdl3Backend::createWindow(const WindowDesc& desc) {
 }
 
 Status Sdl3Backend::destroyWindow(WindowId window) {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.destroyWindow");
     auto it = windows_.find(window.value);
     if (it == windows_.end()) return unknownWindow();
     SDL_DestroyWindow(it->second->window);
@@ -509,6 +515,7 @@ Status Sdl3Backend::setWindowSizeLimits(WindowId window, Extent2D minSize, Exten
 }
 
 Status Sdl3Backend::applyMode(Sdl3Window& w, WindowMode mode, const DisplayMode* exclusive) {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.applyMode");
     SDL_Window* win = w.window;
     switch (mode) {
     case WindowMode::Windowed:
@@ -841,6 +848,7 @@ Result<std::string> Sdl3Backend::primarySelectionText() {
 }
 
 Result<std::uint64_t> Sdl3Backend::showFileDialog(const FileDialogDesc& desc) {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.showFileDialog");
     SDL_Window* parent = nullptr;
     if (desc.parent.isValid()) {
         const Sdl3Window* w = find(desc.parent);

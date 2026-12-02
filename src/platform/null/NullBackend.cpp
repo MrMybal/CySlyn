@@ -4,6 +4,7 @@
 // Null / Headless backend: a deterministic in-memory desktop used by CI, unit tests and dedicated servers.
 // It mirrors the event sequences SDL3 produces on real platforms so consumer code paths can be exercised.
 #include "../../core/Backend.h"
+#include "../../core/Trace.h"
 #include "../../core/Utf8.h"
 
 #include <algorithm>
@@ -118,6 +119,7 @@ public:
 
     // --- Events ----------------------------------------------------------------------------------
     Status pollEvents(EventQueue& queue) override {
+        CYSLYN_TRACE_SCOPE("CySlyn.Null.pollEvents");
         flushDialogs();
         while (!pending_.empty() && queue.size() < queue.capacity()) {
             PendingEvent& p = pending_.front();
@@ -132,6 +134,7 @@ public:
     }
 
     Status waitEvents(EventQueue& queue, std::uint32_t timeoutMs) override {
+        CYSLYN_TRACE_SCOPE("CySlyn.Null.waitEvents");
         if (pending_.empty() && timeoutMs > 0) {
             std::unique_lock lock(wakeMutex_);
             wakeCv_.wait_for(lock, std::chrono::milliseconds(timeoutMs), [this] { return wakeRequested_.load(); });
@@ -198,6 +201,7 @@ public:
 
     // --- Windows ---------------------------------------------------------------------------------
     Result<WindowId> createWindow(const WindowDesc& desc) override {
+        CYSLYN_TRACE_SCOPE("CySlyn.Null.createWindow");
         if (desc.mode == WindowMode::Windowed && desc.size.isEmpty()) {
             return Status(StatusCode::InvalidArgument, "Window size must be non-zero");
         }
@@ -261,6 +265,7 @@ public:
     }
 
     Status destroyWindow(WindowId window) override {
+        CYSLYN_TRACE_SCOPE("CySlyn.Null.destroyWindow");
         NullWindow* w = findWindow(window);
         if (!w) return unknownWindow();
         if (w->state.mode == WindowMode::ExclusiveFullscreen) restoreDesktopMode(w->state.monitor);
@@ -327,6 +332,7 @@ public:
     }
 
     Status setWindowMode(WindowId window, WindowMode mode, const DisplayMode* exclusiveMode) override {
+        CYSLYN_TRACE_SCOPE("CySlyn.Null.setWindowMode");
         NullWindow* w = findWindow(window);
         if (!w) return unknownWindow();
         return applyMode(*w, mode, exclusiveMode, /*emit=*/true);

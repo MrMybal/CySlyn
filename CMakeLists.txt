@@ -17,7 +17,13 @@ option(CYSLYN_BUILD_VULKAN_SURFACE "Build the opt-in CySlyn::VulkanSurface targe
 option(CYSLYN_WARNINGS_AS_ERRORS "Treat CySlyn warnings as errors" OFF)
 option(CYSLYN_INSTALL "Generate CySlyn install rules" ${PROJECT_IS_TOP_LEVEL})
 option(CYSLYN_INSTALL_DOCUMENTATION "Install the generated offline manual when available" ON)
+option(CYSLYN_TRACE "Instrument CySlyn with the application's common CyInsightLib runtime" OFF)
 set(CYSLYN_VULKAN_HEADERS_DIR "" CACHE PATH "Vulkan-Headers include dir for tests/examples only (auto-detected, optional)")
+
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/CyInsightProvider.cmake")
+if(CYSLYN_TRACE)
+    cyslyn_resolve_cyinsightlib()
+endif()
 
 function(cyslyn_apply_compiler_flags TARGET_NAME)
     target_compile_features(${TARGET_NAME} PUBLIC cxx_std_20)
@@ -71,6 +77,7 @@ add_library(cyslyn_core STATIC
 add_library(CySlyn::Core ALIAS cyslyn_core)
 set_target_properties(cyslyn_core PROPERTIES EXPORT_NAME Core OUTPUT_NAME cyslyn_core)
 cyslyn_apply_compiler_flags(cyslyn_core)
+cyslyn_instrument(cyslyn_core)
 target_include_directories(cyslyn_core
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -102,6 +109,7 @@ if(CYSLYN_BUILD_VULKAN_SURFACE)
     add_library(CySlyn::VulkanSurface ALIAS cyslyn_vulkan_surface)
     set_target_properties(cyslyn_vulkan_surface PROPERTIES EXPORT_NAME VulkanSurface OUTPUT_NAME cyslyn_vulkan_surface)
     cyslyn_apply_compiler_flags(cyslyn_vulkan_surface)
+    cyslyn_instrument(cyslyn_vulkan_surface)
     target_link_libraries(cyslyn_vulkan_surface PUBLIC cyslyn_core)
     list(APPEND CYSLYN_EXPORT_TARGETS cyslyn_vulkan_surface)
 endif()
@@ -145,6 +153,31 @@ endif()
 if(CYSLYN_BUILD_TESTS)
     enable_testing()
 
+    add_executable(cyslyn_trace_disabled_tests tests/TraceDisabledRegression.cpp)
+    cyslyn_apply_compiler_flags(cyslyn_trace_disabled_tests)
+    target_compile_definitions(cyslyn_trace_disabled_tests PRIVATE CYSLYN_TRACE_ENABLED=0)
+    add_test(NAME cyslyn_traceDisabled COMMAND cyslyn_trace_disabled_tests)
+
+    if(CYSLYN_TRACE)
+        add_executable(cyslyn_cyinsight_tests tests/CyInsightRegression.cpp)
+        cyslyn_apply_compiler_flags(cyslyn_cyinsight_tests)
+        target_link_libraries(cyslyn_cyinsight_tests PRIVATE CySlyn::CySlyn
+            CyInsightLib::CyInsightLib CyInsightLib::Trace)
+        if(CYSLYN_BUILD_VULKAN_SURFACE)
+            target_link_libraries(cyslyn_cyinsight_tests PRIVATE CySlyn::VulkanSurface)
+        endif()
+        target_compile_definitions(cyslyn_cyinsight_tests PRIVATE
+            CYSLYN_TEST_VULKAN_SURFACE=$<BOOL:${CYSLYN_BUILD_VULKAN_SURFACE}>)
+        cyslyn_deploy_trace_runtime(cyslyn_cyinsight_tests)
+        add_test(NAME cyslyn_cyinsightNull COMMAND cyslyn_cyinsight_tests null
+            "${CMAKE_CURRENT_BINARY_DIR}/cyslyn-null-$<CONFIG>.cytrace")
+        if(CYSLYN_HAS_SDL3)
+            add_test(NAME cyslyn_cyinsightSdl3 COMMAND cyslyn_cyinsight_tests sdl3
+                "${CMAKE_CURRENT_BINARY_DIR}/cyslyn-sdl3-$<CONFIG>.cytrace")
+            set_tests_properties(cyslyn_cyinsightSdl3 PROPERTIES RUN_SERIAL TRUE)
+        endif()
+    endif()
+
     # Every public header must compile alone, without SDL3/OS/Vulkan include paths (zero-leak contract).
     file(GLOB_RECURSE _cyslyn_public_headers RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/include" CONFIGURE_DEPENDS
          "${CMAKE_CURRENT_SOURCE_DIR}/include/cyslyn/*.h")
@@ -181,6 +214,7 @@ int cyslyn_header_check_${_id}() { return 0; }
         target_compile_definitions(cyslyn_tests PRIVATE _CRT_SECURE_NO_WARNINGS) # std::getenv in test drivers
     endif()
     target_link_libraries(cyslyn_tests PRIVATE CySlyn::CySlyn)
+    cyslyn_deploy_trace_runtime(cyslyn_tests)
     if(CYSLYN_BUILD_VULKAN_SURFACE)
         target_link_libraries(cyslyn_tests PRIVATE CySlyn::VulkanSurface)
         target_compile_definitions(cyslyn_tests PRIVATE CYSLYN_TEST_VULKAN_SURFACE=1)
@@ -235,16 +269,24 @@ endif()
 # Examples
 # ---------------------------------------------------------------------------
 if(CYSLYN_BUILD_EXAMPLES)
+    if(CYSLYN_TRACE)
+        add_executable(cyslyn_example_TraceCapture examples/TraceCapture.cpp)
+        cyslyn_apply_compiler_flags(cyslyn_example_TraceCapture)
+        target_link_libraries(cyslyn_example_TraceCapture PRIVATE CySlyn::CySlyn CyInsightLib::CyInsightLib)
+        cyslyn_deploy_trace_runtime(cyslyn_example_TraceCapture)
+    endif()
     foreach(_example MultiWindowAndFullscreen MonitorHdrInspector)
         add_executable(cyslyn_example_${_example} examples/${_example}.cpp)
         cyslyn_apply_compiler_flags(cyslyn_example_${_example})
         target_link_libraries(cyslyn_example_${_example} PRIVATE CySlyn::CySlyn)
+        cyslyn_deploy_trace_runtime(cyslyn_example_${_example})
     endforeach()
     if(CYSLYN_BUILD_VULKAN_SURFACE AND CYSLYN_VULKAN_INCLUDE)
         add_executable(cyslyn_example_VulkanSurfaceBootstrap examples/VulkanSurfaceBootstrap.cpp)
         cyslyn_apply_compiler_flags(cyslyn_example_VulkanSurfaceBootstrap)
         target_link_libraries(cyslyn_example_VulkanSurfaceBootstrap PRIVATE CySlyn::CySlyn CySlyn::VulkanSurface)
         target_include_directories(cyslyn_example_VulkanSurfaceBootstrap PRIVATE "${CYSLYN_VULKAN_INCLUDE}")
+        cyslyn_deploy_trace_runtime(cyslyn_example_VulkanSurfaceBootstrap)
     endif()
 endif()
 
@@ -295,6 +337,9 @@ if(CYSLYN_INSTALL)
     )
     install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/CySlyn/licenses RENAME CySlyn-MIT.txt)
     install(FILES third_party/licenses/SDL3-zlib.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/CySlyn/licenses)
+    if(CYSLYN_TRACE)
+        install(FILES third_party/licenses/CyInsightLib-MIT.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/CySlyn/licenses)
+    endif()
     if(CYSLYN_INSTALL_DOCUMENTATION AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Documentation/Documentation.html")
         install(DIRECTORY Documentation/ DESTINATION ${CMAKE_INSTALL_DATADIR}/CySlyn/Documentation)
     endif()

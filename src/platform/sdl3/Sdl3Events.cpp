@@ -5,6 +5,7 @@
 // it pumps once, takes every queued event in order with SDL_PeepEvents, translates the window/keyboard/mouse/
 // touch/drop/display/app events it owns, and puts every other event back (SDL_ADDEVENT, no filter/watch re-run).
 #include "Sdl3Backend.h"
+#include "../../core/Trace.h"
 
 #include <algorithm>
 
@@ -50,6 +51,7 @@ bool SDLCALL Sdl3Backend::eventWatch(void* user, SDL_Event* event) {
     auto* self = static_cast<Sdl3Backend*>(user);
     OsEvent out;
     if (event && self->desc_.immediateCallback && translateImmediate(*event, out)) {
+        CYSLYN_TRACE_SCOPE("CySlyn.SDL3.immediateCallback");
         self->desc_.immediateCallback(out, self->desc_.immediateUser);
     }
     return true; // never filter: the event is still queued for pollEvents()
@@ -297,6 +299,7 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
 }
 
 Status Sdl3Backend::pollEvents(EventQueue& queue) {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.pollEvents");
     flushDialogs(queue);
     SDL_PumpEvents();
     // Each owned SDL event produces at most one OsEvent: never take more than the queue can hold, so
@@ -329,11 +332,15 @@ Status Sdl3Backend::pollEvents(EventQueue& queue) {
 }
 
 Status Sdl3Backend::waitEvents(EventQueue& queue, std::uint32_t timeoutMs) {
+    CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitEvents");
     const std::size_t before = queue.size();
     Status s = pollEvents(queue);
     if (!s || queue.size() != before || timeoutMs == 0 || hadForeignEvents_) return s;
     // Peek-wait (event pointer null): returns on the first queued event, ours or another client's.
-    SDL_WaitEventTimeout(nullptr, timeoutMs > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<Sint32>(timeoutMs));
+    {
+        CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitForEvent");
+        SDL_WaitEventTimeout(nullptr, timeoutMs > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<Sint32>(timeoutMs));
+    }
     return pollEvents(queue);
 }
 

@@ -31,7 +31,35 @@
       ],
       "scope": "Unmodified upstream sources built as a static library: video, events, joystick/gamepad/haptic/sensor/hidapi (kept for CyPylor), power, dialog, vulkan. Audio, render, GPU and camera are disabled by CYSLYN_SDL3_MINIMAL when CySlyn builds SDL3 itself.",
       "noticePath": "third_party/licenses/SDL3-zlib.txt",
-      "copyrights": ["Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>"]
+      "copyrights": [
+        "Copyright (C) 1997-2026 Sam Lantinga <slouken@libsdl.org>"
+      ]
+    },
+    {
+      "name": "CyInsightLib",
+      "version": "0.1.0",
+      "license": "MIT",
+      "repository": "https://github.com/MrMybal/CyInsightLib",
+      "revision": "fc67532b4e4d4a848820e537b594ccb003ef3895",
+      "linkage": "private, opt-in; one common runtime per process (shared for DLL/plugin hosts)",
+      "resolution": [
+        "existing CyInsightLib::CyInsightLib target",
+        "find_package(CyInsightLib 0.1.0 CONFIG)",
+        "FetchContent pinned Git revision; FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB provides an offline override"
+      ],
+      "network": "only opt-in CYSLYN_TRACE builds may fetch the pinned runtime; OFF requires no CyInsightLib files",
+      "files": [
+        {
+          "upstreamPath": "LICENSE",
+          "sha256": "87f55d45ebf235409f60234ef4fad2d211738bc2a1e2375e2103372eb33f6405"
+        }
+      ],
+      "adaptedFiles": [],
+      "scope": "Unmodified tracing runtime and headers. Instrumentation is limited to CySlyn implementation files; SDL3 and other dependencies are not instrumented. The host application owns its Session.",
+      "noticePath": "third_party/licenses/CyInsightLib-MIT.txt",
+      "copyrights": [
+        "Copyright (c) 2026 Cyberalien"
+      ]
     }
   ]
 }

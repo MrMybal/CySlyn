@@ -364,10 +364,10 @@
       "description": "Start with windows, raw events and GPU surfaces.",
       "section": "Manual",
       "order": 0,
-      "revision": "1",
+      "revision": "2",
       "locale": "en",
-      "html": "<h2 id=\"purpose\">Purpose<a class=\"heading-anchor\" href=\"#/en/overview/purpose\" aria-label=\"Link to Purpose\">#</a></h2><p>CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine.\nA private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop.\nPublic headers contain standard C++ types and opaque native/GPU handles.</p>\n<p>The consumer owns rendering, input actions and the game loop. Cyveyl can use the Vulkan surface bridge;\nCyPylor can receive raw events while sharing SDL3.</p>\n<h2 id=\"start\">Choose a task<a class=\"heading-anchor\" href=\"#/en/overview/start\" aria-label=\"Link to Choose a task\">#</a></h2><ul>\n<li><a href=\"#/en/quickstart/first-window\">Build and create a first window</a>.</li>\n<li><a href=\"#/en/integration/targets\">Choose CMake targets and share SDL3</a>.</li>\n<li><a href=\"#/en/displays/modes\">Manage windows, DPI and HDR</a>.</li>\n<li><a href=\"#/en/events/queue\">Read keyboard, mouse and text events</a>.</li>\n<li><a href=\"#/en/vulkan/surface\">Create a Vulkan surface</a>.</li>\n<li><a href=\"#/en/os-services/dialogs\">Use OS services and mobile lifecycle</a>.</li>\n<li><a href=\"#/en/headless/simulation\">Simulate a headless desktop</a>.</li>\n<li><a href=\"#/en/api/headers\">Find public APIs and error contracts</a>.</li>\n<li><a href=\"#/en/troubleshooting/backend\">Resolve common problems</a>.</li>\n</ul>\n<h2 id=\"versions\">Versions and platforms<a class=\"heading-anchor\" href=\"#/en/overview/versions\" aria-label=\"Link to Versions and platforms\">#</a></h2><table>\n<thead>\n<tr>\n<th>Component</th>\n<th>Version</th>\n<th>Role / license</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CySlyn</td>\n<td>0.1.0</td>\n<td>C++ static library, MIT</td>\n</tr>\n<tr>\n<td>SDL3</td>\n<td>3.4.2 reference backend</td>\n<td>Private OS backend, zlib</td>\n</tr>\n<tr>\n<td>CyDoc</td>\n<td>0.2.0</td>\n<td>HTML reader, MIT</td>\n</tr>\n</tbody></table>\n<p>Windows and Linux are the exercised desktop targets. Android arm64 currently has build/link coverage only.\nmacOS/iOS paths exist through SDL3 but have not been built for this publication.\nRead <a href=\"#/en/troubleshooting/platforms\">platform limitations</a> before choosing a target.</p>\n<p>Open <code>Documentation.html</code> alongside its complete <code>DocData/</code> folder. Search or Ctrl+K finds tasks and symbols;\nthe language selector switches between English and French. The library has no separate graphical editor.</p>\n",
-      "text": "Purpose # CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine. A private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop. Public headers contain standard C++ types and opaque native/GPU handles. The consumer owns rendering, input actions and the game loop. Cyveyl can use the Vulkan surface bridge; CyPylor can receive raw events while sharing SDL3. Choose a task # Build and create a first window . Choose CMake targets and share SDL3 . Manage windows, DPI and HDR . Read keyboard, mouse and text events . Create a Vulkan surface . Use OS services and mobile lifecycle . Simulate a headless desktop . Find public APIs and error contracts . Resolve common problems . Versions and platforms # Component Version Role / license CySlyn 0.1.0 C++ static library, MIT SDL3 3.4.2 reference backend Private OS backend, zlib CyDoc 0.2.0 HTML reader, MIT Windows and Linux are the exercised desktop targets. Android arm64 currently has build/link coverage only. macOS/iOS paths exist through SDL3 but have not been built for this publication. Read platform limitations before choosing a target. Open Documentation.html alongside its complete DocData/ folder. Search or Ctrl+K finds tasks and symbols; the language selector switches between English and French. The library has no separate graphical editor.",
+      "html": "<h2 id=\"purpose\">Purpose<a class=\"heading-anchor\" href=\"#/en/overview/purpose\" aria-label=\"Link to Purpose\">#</a></h2><p>CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine.\nA private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop.\nPublic headers contain standard C++ types and opaque native/GPU handles.</p>\n<p>The consumer owns rendering, input actions and the game loop. Cyveyl can use the Vulkan surface bridge;\nCyPylor can receive raw events while sharing SDL3.</p>\n<h2 id=\"start\">Choose a task<a class=\"heading-anchor\" href=\"#/en/overview/start\" aria-label=\"Link to Choose a task\">#</a></h2><ul>\n<li><a href=\"#/en/quickstart/first-window\">Build and create a first window</a>.</li>\n<li><a href=\"#/en/integration/targets\">Choose CMake targets and share SDL3</a>.</li>\n<li><a href=\"#/en/displays/modes\">Manage windows, DPI and HDR</a>.</li>\n<li><a href=\"#/en/events/queue\">Read keyboard, mouse and text events</a>.</li>\n<li><a href=\"#/en/vulkan/surface\">Create a Vulkan surface</a>.</li>\n<li><a href=\"#/en/os-services/dialogs\">Use OS services and mobile lifecycle</a>.</li>\n<li><a href=\"#/en/headless/simulation\">Simulate a headless desktop</a>.</li>\n<li><a href=\"#/en/api/headers\">Find public APIs and error contracts</a>.</li>\n<li><a href=\"#/en/tracing/build\">Capture CySlyn operations with CyInsightLib</a>.</li>\n<li><a href=\"#/en/troubleshooting/backend\">Resolve common problems</a>.</li>\n</ul>\n<h2 id=\"versions\">Versions and platforms<a class=\"heading-anchor\" href=\"#/en/overview/versions\" aria-label=\"Link to Versions and platforms\">#</a></h2><table>\n<thead>\n<tr>\n<th>Component</th>\n<th>Version</th>\n<th>Role / license</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CySlyn</td>\n<td>0.1.0</td>\n<td>C++ static library, MIT</td>\n</tr>\n<tr>\n<td>SDL3</td>\n<td>3.4.2 reference backend</td>\n<td>Private OS backend, zlib</td>\n</tr>\n<tr>\n<td>CyDoc</td>\n<td>0.2.0</td>\n<td>HTML reader, MIT</td>\n</tr>\n</tbody></table>\n<p>Windows and Linux are the exercised desktop targets. Android arm64 currently has build/link coverage only.\nmacOS/iOS paths exist through SDL3 but have not been built for this publication.\nRead <a href=\"#/en/troubleshooting/platforms\">platform limitations</a> before choosing a target.</p>\n<p>Open <code>Documentation.html</code> alongside its complete <code>DocData/</code> folder. Search or Ctrl+K finds tasks and symbols;\nthe language selector switches between English and French. The library has no separate graphical editor.</p>\n",
+      "text": "Purpose # CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine. A private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop. Public headers contain standard C++ types and opaque native/GPU handles. The consumer owns rendering, input actions and the game loop. Cyveyl can use the Vulkan surface bridge; CyPylor can receive raw events while sharing SDL3. Choose a task # Build and create a first window . Choose CMake targets and share SDL3 . Manage windows, DPI and HDR . Read keyboard, mouse and text events . Create a Vulkan surface . Use OS services and mobile lifecycle . Simulate a headless desktop . Find public APIs and error contracts . Capture CySlyn operations with CyInsightLib . Resolve common problems . Versions and platforms # Component Version Role / license CySlyn 0.1.0 C++ static library, MIT SDL3 3.4.2 reference backend Private OS backend, zlib CyDoc 0.2.0 HTML reader, MIT Windows and Linux are the exercised desktop targets. Android arm64 currently has build/link coverage only. macOS/iOS paths exist through SDL3 but have not been built for this publication. Read platform limitations before choosing a target. Open Documentation.html alongside its complete DocData/ folder. Search or Ctrl+K finds tasks and symbols; the language selector switches between English and French. The library has no separate graphical editor.",
       "headings": [
         {
           "id": "purpose",
@@ -395,12 +395,12 @@
         {
           "anchor": "start",
           "start": 459,
-          "end": 759
+          "end": 805
         },
         {
           "anchor": "versions",
-          "start": 785,
-          "end": 1388
+          "start": 831,
+          "end": 1434
         }
       ],
       "languages": [],
@@ -415,6 +415,7 @@
         "#/en/os-services/dialogs",
         "#/en/headless/simulation",
         "#/en/api/headers",
+        "#/en/tracing/build",
         "#/en/troubleshooting/backend",
         "#/en/troubleshooting/platforms"
       ],
@@ -510,6 +511,89 @@
         "#/en/events/queue",
         "#/en/displays/dpi",
         "#/en/troubleshooting/backend"
+      ],
+      "kind": "guide"
+    },
+    {
+      "id": "tracing",
+      "title": "Debugging with CyInsightLib",
+      "description": "Capture CySlyn operations in the application's common tracing session.",
+      "section": "Manual",
+      "order": 95,
+      "parent": "integration",
+      "revision": "1",
+      "locale": "en",
+      "html": "<h2 id=\"build\">Enable instrumentation<a class=\"heading-anchor\" href=\"#/en/tracing/build\" aria-label=\"Link to Enable instrumentation\">#</a></h2><p><code>CYSLYN_TRACE</code> defaults to OFF. OFF needs no CyInsightLib checkout, headers or runtime: all private trace\nmacros disappear and their arguments are not evaluated. SDL3 is still resolved locally as before.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> windows-x64-trace</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> <span class=\"token parameter variable\">--preset</span> windows-x64-trace</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">ctest <span class=\"token parameter variable\">--preset</span> windows-x64-trace</span></code></pre></div><p>Use <code>portable-trace</code> with Ninja on other desktop platforms. The helper also accepts <code>--trace</code> and\n<code>--cyinsightlib &lt;source-directory&gt;</code>. With tracing enabled, resolution tries the parent&#39;s\n<code>CyInsightLib::CyInsightLib</code> target, an installed CyInsightLib 0.1.0 package, then GitHub revision\n<code>fc67532b4e4d4a848820e537b594ccb003ef3895</code>. The private repository uses your usual Git credential manager;\nnever put credentials in the URL or CMake files. <code>FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB</code> supplies local sources.</p>\n<p>The fallback builds one shared runtime. Its options are scoped so SDL3 and the host keep their build settings.\nNo CySlyn instrumentation is added to SDL3, Vulkan-Headers, CyDoc or the runtime itself.</p>\n<h2 id=\"session\">Own the session in the application<a class=\"heading-anchor\" href=\"#/en/tracing/session\" aria-label=\"Link to Own the session in the application\">#</a></h2><p>Supply the common runtime before <code>add_subdirectory(CySlyn)</code> in a superbuild and enable <code>CYSLYN_TRACE</code>.\nThe application links the same runtime and controls <code>cyi::Session</code>; CySlyn creates no session, worker or trace file.\nFor DLL/plugin hosts, resolve every instrumented module to the same shared runtime, with compatible compiler,\narchitecture, C++ runtime and Debug/Release configuration.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;CyInsightLib/CyInsight.hpp></span></span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">cyi<span class=\"token double-colon punctuation\">::</span>Session session<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\">cyi<span class=\"token double-colon punctuation\">::</span>Config config<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">config<span class=\"token punctuation\">.</span>file <span class=\"token operator\">=</span> <span class=\"token string\">\"capture.cytrace\"</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\">std<span class=\"token double-colon punctuation\">::</span>string error<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\"><span class=\"token keyword\">const</span> <span class=\"token keyword\">bool</span> tracing <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">Start</span><span class=\"token punctuation\">(</span>config<span class=\"token punctuation\">,</span> error<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L8\" data-line=\"8\"><span class=\"token comment\">// Run your application even if tracing could not start.</span></span><span class=\"code-line\" id=\"code-2-L9\" data-line=\"9\"><span class=\"token comment\">// Frame boundaries and thread names belong to the application.</span></span><span class=\"code-line\" id=\"code-2-L10\" data-line=\"10\"><span class=\"token comment\">// Close scopes and join producer threads before stopping/unloading modules.</span></span><span class=\"code-line\" id=\"code-2-L11\" data-line=\"11\">session<span class=\"token punctuation\">.</span><span class=\"token function\">Stop</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Call <code>Read()</code> from an overlay or control path, outside measured work. An empty <code>config.file</code> enables live-only\ncollection. With <code>background_thread=false</code>, call <code>Pump()</code> explicitly. See the\n<a href=\"https://github.com/MrMybal/CyInsightLib/blob/main/docs/Integration.md\" target=\"_blank\" rel=\"noopener noreferrer\">upstream session integration guide</a>.</p>\n<h2 id=\"capture\">Capture an example<a class=\"heading-anchor\" href=\"#/en/tracing/capture\" aria-label=\"Link to Capture an example\">#</a></h2><p>The trace preset builds a small headless application which owns its session and frame boundaries:</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copy</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">build/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace</span></code></pre></div><p>For a portable build, run <code>build/portable-trace/cyslyn_example_TraceCapture</code>. The file contains native\nCyInsightLib events, suitable for its trace reader. Windows examples/tests copy the runtime DLL next to their\nexecutable. Installed instrumented packages resolve CyInsightLib with <code>find_dependency</code>; deploy the compatible\nruntime with your application. Default, non-instrumented packages have no such dependency.</p>\n<h2 id=\"measurements\">Available measurements<a class=\"heading-anchor\" href=\"#/en/tracing/measurements\" aria-label=\"Link to Available measurements\">#</a></h2><p>Scopes prefixed <code>CySlyn.</code> cover system/window lifetime, event pumping and waiting, fullscreen changes,\nclipboard/dialog calls, monitor/HDR queries and Vulkan surface operations. SDL3 backend scopes measure\nCySlyn&#39;s calls around the native backend; they do not instrument SDL internals. Vulkan scopes measure CPU\nsurface management, not GPU rendering time.</p>\n<p><code>CySlyn.EventQueue.events</code> and <code>.textBytes</code> sample queue usage immediately before <code>clear()</code>.\n<code>.dropped</code> and <code>.truncated</code> sample the queue&#39;s cumulative counters, reset only by <code>resetCounters()</code>.\n<code>CySlyn.EventQueue.full</code> and <code>.textTruncated</code> mark capacity pressure. Values from multiple queues share metric\nnames; the capture does not attach a per-queue identity. Typed text, window titles, clipboard contents and\nselected file paths are not trace payloads.</p>\n",
+      "text": "Enable instrumentation # CYSLYN_TRACE defaults to OFF. OFF needs no CyInsightLib checkout, headers or runtime: all private trace macros disappear and their arguments are not evaluated. SDL3 is still resolved locally as before. sh Copy cmake --preset windows-x64-trace cmake --build --preset windows-x64-trace ctest --preset windows-x64-trace Use portable-trace with Ninja on other desktop platforms. The helper also accepts --trace and --cyinsightlib <source-directory> . With tracing enabled, resolution tries the parent's CyInsightLib::CyInsightLib target, an installed CyInsightLib 0.1.0 package, then GitHub revision fc67532b4e4d4a848820e537b594ccb003ef3895 . The private repository uses your usual Git credential manager; never put credentials in the URL or CMake files. FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB supplies local sources. The fallback builds one shared runtime. Its options are scoped so SDL3 and the host keep their build settings. No CySlyn instrumentation is added to SDL3, Vulkan-Headers, CyDoc or the runtime itself. Own the session in the application # Supply the common runtime before add_subdirectory(CySlyn) in a superbuild and enable CYSLYN_TRACE . The application links the same runtime and controls cyi::Session ; CySlyn creates no session, worker or trace file. For DLL/plugin hosts, resolve every instrumented module to the same shared runtime, with compatible compiler, architecture, C++ runtime and Debug/Release configuration. cpp Copy # include <CyInsightLib/CyInsight.hpp> cyi :: Session session ; cyi :: Config config ; config . file = \"capture.cytrace\" ; std :: string error ; const bool tracing = session . Start ( config , error ) ; // Run your application even if tracing could not start. // Frame boundaries and thread names belong to the application. // Close scopes and join producer threads before stopping/unloading modules. session . Stop ( ) ; Call Read() from an overlay or control path, outside measured work. An empty config.file enables live-only collection. With background_thread=false , call Pump() explicitly. See the upstream session integration guide . Capture an example # The trace preset builds a small headless application which owns its session and frame boundaries: sh Copy build/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace For a portable build, run build/portable-trace/cyslyn_example_TraceCapture . The file contains native CyInsightLib events, suitable for its trace reader. Windows examples/tests copy the runtime DLL next to their executable. Installed instrumented packages resolve CyInsightLib with find_dependency ; deploy the compatible runtime with your application. Default, non-instrumented packages have no such dependency. Available measurements # Scopes prefixed CySlyn. cover system/window lifetime, event pumping and waiting, fullscreen changes, clipboard/dialog calls, monitor/HDR queries and Vulkan surface operations. SDL3 backend scopes measure CySlyn's calls around the native backend; they do not instrument SDL internals. Vulkan scopes measure CPU surface management, not GPU rendering time. CySlyn.EventQueue.events and .textBytes sample queue usage immediately before clear() . .dropped and .truncated sample the queue's cumulative counters, reset only by resetCounters() . CySlyn.EventQueue.full and .textTruncated mark capacity pressure. Values from multiple queues share metric names; the capture does not attach a per-queue identity. Typed text, window titles, clipboard contents and selected file paths are not trace payloads. cmake --preset windows-x64-trace cmake --build --preset windows-x64-trace ctest --preset windows-x64-trace #include <CyInsightLib/CyInsight.hpp> cyi::Session session; cyi::Config config; config.file = \"capture.cytrace\"; std::string error; const bool tracing = session.Start(config, error); // Run your application even if tracing could not start. // Frame boundaries and thread names belong to the application. // Close scopes and join producer threads before stopping/unloading modules. session.Stop(); build/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace",
+      "headings": [
+        {
+          "id": "build",
+          "text": "Enable instrumentation",
+          "level": 2
+        },
+        {
+          "id": "session",
+          "text": "Own the session in the application",
+          "level": 2
+        },
+        {
+          "id": "capture",
+          "text": "Capture an example",
+          "level": 2
+        },
+        {
+          "id": "measurements",
+          "text": "Available measurements",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7",
+        "code-2-L8",
+        "code-2-L9",
+        "code-2-L10",
+        "code-2-L11",
+        "code-3-L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "build",
+          "start": 25,
+          "end": 1036
+        },
+        {
+          "anchor": "session",
+          "start": 1074,
+          "end": 2108
+        },
+        {
+          "anchor": "capture",
+          "start": 2130,
+          "end": 2728
+        },
+        {
+          "anchor": "measurements",
+          "start": 2754,
+          "end": 3549
+        }
+      ],
+      "languages": [
+        "bash",
+        "cpp"
+      ],
+      "code": "cmake --preset windows-x64-trace\ncmake --build --preset windows-x64-trace\nctest --preset windows-x64-trace\n#include <CyInsightLib/CyInsight.hpp>\n\ncyi::Session session;\ncyi::Config config;\nconfig.file = \"capture.cytrace\";\nstd::string error;\nconst bool tracing = session.Start(config, error);\n// Run your application even if tracing could not start.\n// Frame boundaries and thread names belong to the application.\n// Close scopes and join producer threads before stopping/unloading modules.\nsession.Stop();\nbuild/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace",
+      "assets": [],
+      "links": [
+        "https://github.com/MrMybal/CyInsightLib/blob/main/docs/Integration.md"
       ],
       "kind": "guide"
     },
@@ -975,10 +1059,10 @@
       "description": "Découvrir fenêtres, événements bruts et surfaces GPU.",
       "section": "Manuel",
       "order": 0,
-      "sourceRevision": "1",
+      "sourceRevision": "2",
       "locale": "fr",
-      "html": "<h2 id=\"purpose\">Rôle<a class=\"heading-anchor\" href=\"#/fr/overview/purpose\" aria-label=\"Lien vers Rôle\">#</a></h2><p>CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine.\nUn backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe.\nLes headers publics contiennent les types standard C++ et des handles natifs/GPU opaques.</p>\n<p>Le consommateur gère le rendu, les actions d&#39;entrée et la boucle du jeu. Cyveyl peut utiliser le pont de surfaces\nVulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3.</p>\n<h2 id=\"start\">Choisir une tâche<a class=\"heading-anchor\" href=\"#/fr/overview/start\" aria-label=\"Lien vers Choisir une tâche\">#</a></h2><ul>\n<li><a href=\"#/fr/quickstart/first-window\">Compiler et créer une première fenêtre</a>.</li>\n<li><a href=\"#/fr/integration/targets\">Choisir les cibles CMake et partager SDL3</a>.</li>\n<li><a href=\"#/fr/displays/modes\">Gérer fenêtres, DPI et HDR</a>.</li>\n<li><a href=\"#/fr/events/queue\">Lire les événements clavier, souris et texte</a>.</li>\n<li><a href=\"#/fr/vulkan/surface\">Créer une surface Vulkan</a>.</li>\n<li><a href=\"#/fr/os-services/dialogs\">Utiliser les services OS et le cycle de vie mobile</a>.</li>\n<li><a href=\"#/fr/headless/simulation\">Simuler un bureau headless</a>.</li>\n<li><a href=\"#/fr/api/headers\">Trouver les API publiques et contrats d&#39;erreur</a>.</li>\n<li><a href=\"#/fr/troubleshooting/backend\">Résoudre les problèmes courants</a>.</li>\n</ul>\n<h2 id=\"versions\">Versions et plateformes<a class=\"heading-anchor\" href=\"#/fr/overview/versions\" aria-label=\"Lien vers Versions et plateformes\">#</a></h2><table>\n<thead>\n<tr>\n<th>Composant</th>\n<th>Version</th>\n<th>Rôle / licence</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CySlyn</td>\n<td>0.1.0</td>\n<td>Bibliothèque statique C++, MIT</td>\n</tr>\n<tr>\n<td>SDL3</td>\n<td>3.4.2, backend de référence</td>\n<td>Backend OS privé, zlib</td>\n</tr>\n<tr>\n<td>CyDoc</td>\n<td>0.2.0</td>\n<td>Lecteur HTML, MIT</td>\n</tr>\n</tbody></table>\n<p>Windows et Linux sont les cibles de bureau exercées. Android arm64 est couvert uniquement en compilation/édition\nde liens. Les chemins macOS/iOS existent via SDL3 mais n&#39;ont pas été compilés pour cette publication.\nConsultez les <a href=\"#/fr/troubleshooting/platforms\">limites des plateformes</a> avant de choisir une cible.</p>\n<p>Ouvrez <code>Documentation.html</code> avec le dossier <code>DocData/</code> complet. La recherche ou Ctrl+K retrouve tâches et symboles ;\nle sélecteur de langue bascule entre anglais et français. La bibliothèque n&#39;a pas d&#39;éditeur graphique séparé.</p>\n",
-      "text": "Rôle # CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine. Un backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe. Les headers publics contiennent les types standard C++ et des handles natifs/GPU opaques. Le consommateur gère le rendu, les actions d'entrée et la boucle du jeu. Cyveyl peut utiliser le pont de surfaces Vulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3. Choisir une tâche # Compiler et créer une première fenêtre . Choisir les cibles CMake et partager SDL3 . Gérer fenêtres, DPI et HDR . Lire les événements clavier, souris et texte . Créer une surface Vulkan . Utiliser les services OS et le cycle de vie mobile . Simuler un bureau headless . Trouver les API publiques et contrats d'erreur . Résoudre les problèmes courants . Versions et plateformes # Composant Version Rôle / licence CySlyn 0.1.0 Bibliothèque statique C++, MIT SDL3 3.4.2, backend de référence Backend OS privé, zlib CyDoc 0.2.0 Lecteur HTML, MIT Windows et Linux sont les cibles de bureau exercées. Android arm64 est couvert uniquement en compilation/édition de liens. Les chemins macOS/iOS existent via SDL3 mais n'ont pas été compilés pour cette publication. Consultez les limites des plateformes avant de choisir une cible. Ouvrez Documentation.html avec le dossier DocData/ complet. La recherche ou Ctrl+K retrouve tâches et symboles ; le sélecteur de langue bascule entre anglais et français. La bibliothèque n'a pas d'éditeur graphique séparé.",
+      "html": "<h2 id=\"purpose\">Rôle<a class=\"heading-anchor\" href=\"#/fr/overview/purpose\" aria-label=\"Lien vers Rôle\">#</a></h2><p>CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine.\nUn backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe.\nLes headers publics contiennent les types standard C++ et des handles natifs/GPU opaques.</p>\n<p>Le consommateur gère le rendu, les actions d&#39;entrée et la boucle du jeu. Cyveyl peut utiliser le pont de surfaces\nVulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3.</p>\n<h2 id=\"start\">Choisir une tâche<a class=\"heading-anchor\" href=\"#/fr/overview/start\" aria-label=\"Lien vers Choisir une tâche\">#</a></h2><ul>\n<li><a href=\"#/fr/quickstart/first-window\">Compiler et créer une première fenêtre</a>.</li>\n<li><a href=\"#/fr/integration/targets\">Choisir les cibles CMake et partager SDL3</a>.</li>\n<li><a href=\"#/fr/displays/modes\">Gérer fenêtres, DPI et HDR</a>.</li>\n<li><a href=\"#/fr/events/queue\">Lire les événements clavier, souris et texte</a>.</li>\n<li><a href=\"#/fr/vulkan/surface\">Créer une surface Vulkan</a>.</li>\n<li><a href=\"#/fr/os-services/dialogs\">Utiliser les services OS et le cycle de vie mobile</a>.</li>\n<li><a href=\"#/fr/headless/simulation\">Simuler un bureau headless</a>.</li>\n<li><a href=\"#/fr/api/headers\">Trouver les API publiques et contrats d&#39;erreur</a>.</li>\n<li><a href=\"#/fr/tracing/build\">Capturer les opérations CySlyn avec CyInsightLib</a>.</li>\n<li><a href=\"#/fr/troubleshooting/backend\">Résoudre les problèmes courants</a>.</li>\n</ul>\n<h2 id=\"versions\">Versions et plateformes<a class=\"heading-anchor\" href=\"#/fr/overview/versions\" aria-label=\"Lien vers Versions et plateformes\">#</a></h2><table>\n<thead>\n<tr>\n<th>Composant</th>\n<th>Version</th>\n<th>Rôle / licence</th>\n</tr>\n</thead>\n<tbody><tr>\n<td>CySlyn</td>\n<td>0.1.0</td>\n<td>Bibliothèque statique C++, MIT</td>\n</tr>\n<tr>\n<td>SDL3</td>\n<td>3.4.2, backend de référence</td>\n<td>Backend OS privé, zlib</td>\n</tr>\n<tr>\n<td>CyDoc</td>\n<td>0.2.0</td>\n<td>Lecteur HTML, MIT</td>\n</tr>\n</tbody></table>\n<p>Windows et Linux sont les cibles de bureau exercées. Android arm64 est couvert uniquement en compilation/édition\nde liens. Les chemins macOS/iOS existent via SDL3 mais n&#39;ont pas été compilés pour cette publication.\nConsultez les <a href=\"#/fr/troubleshooting/platforms\">limites des plateformes</a> avant de choisir une cible.</p>\n<p>Ouvrez <code>Documentation.html</code> avec le dossier <code>DocData/</code> complet. La recherche ou Ctrl+K retrouve tâches et symboles ;\nle sélecteur de langue bascule entre anglais et français. La bibliothèque n&#39;a pas d&#39;éditeur graphique séparé.</p>\n",
+      "text": "Rôle # CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine. Un backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe. Les headers publics contiennent les types standard C++ et des handles natifs/GPU opaques. Le consommateur gère le rendu, les actions d'entrée et la boucle du jeu. Cyveyl peut utiliser le pont de surfaces Vulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3. Choisir une tâche # Compiler et créer une première fenêtre . Choisir les cibles CMake et partager SDL3 . Gérer fenêtres, DPI et HDR . Lire les événements clavier, souris et texte . Créer une surface Vulkan . Utiliser les services OS et le cycle de vie mobile . Simuler un bureau headless . Trouver les API publiques et contrats d'erreur . Capturer les opérations CySlyn avec CyInsightLib . Résoudre les problèmes courants . Versions et plateformes # Composant Version Rôle / licence CySlyn 0.1.0 Bibliothèque statique C++, MIT SDL3 3.4.2, backend de référence Backend OS privé, zlib CyDoc 0.2.0 Lecteur HTML, MIT Windows et Linux sont les cibles de bureau exercées. Android arm64 est couvert uniquement en compilation/édition de liens. Les chemins macOS/iOS existent via SDL3 mais n'ont pas été compilés pour cette publication. Consultez les limites des plateformes avant de choisir une cible. Ouvrez Documentation.html avec le dossier DocData/ complet. La recherche ou Ctrl+K retrouve tâches et symboles ; le sélecteur de langue bascule entre anglais et français. La bibliothèque n'a pas d'éditeur graphique séparé.",
       "headings": [
         {
           "id": "purpose",
@@ -1006,12 +1090,12 @@
         {
           "anchor": "start",
           "start": 520,
-          "end": 872
+          "end": 923
         },
         {
           "anchor": "versions",
-          "start": 899,
-          "end": 1565
+          "start": 950,
+          "end": 1616
         }
       ],
       "languages": [],
@@ -1026,11 +1110,12 @@
         "#/fr/os-services/dialogs",
         "#/fr/headless/simulation",
         "#/fr/api/headers",
+        "#/fr/tracing/build",
         "#/fr/troubleshooting/backend",
         "#/fr/troubleshooting/platforms"
       ],
       "kind": "guide",
-      "revision": "2f87a687f320"
+      "revision": "a04ee0f62939"
     },
     {
       "id": "quickstart",
@@ -1125,6 +1210,90 @@
       ],
       "kind": "guide",
       "revision": "802fbb5ed3c4"
+    },
+    {
+      "id": "tracing",
+      "title": "Débogage avec CyInsightLib",
+      "description": "Capturer les opérations CySlyn dans la session de suivi commune de l'application.",
+      "section": "Manuel",
+      "order": 95,
+      "parent": "integration",
+      "sourceRevision": "1",
+      "locale": "fr",
+      "html": "<h2 id=\"build\">Activer l&#39;instrumentation<a class=\"heading-anchor\" href=\"#/fr/tracing/build\" aria-label=\"Lien vers Activer l&#39;instrumentation\">#</a></h2><p><code>CYSLYN_TRACE</code> vaut OFF par défaut. OFF n&#39;exige ni sources, ni headers, ni runtime CyInsightLib : les macros\nprivées disparaissent et leurs arguments ne sont pas évalués. SDL3 reste résolu localement comme auparavant.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"L1\" data-line=\"1\">cmake <span class=\"token parameter variable\">--preset</span> windows-x64-trace</span><span class=\"code-line\" id=\"L2\" data-line=\"2\">cmake <span class=\"token parameter variable\">--build</span> <span class=\"token parameter variable\">--preset</span> windows-x64-trace</span><span class=\"code-line\" id=\"L3\" data-line=\"3\">ctest <span class=\"token parameter variable\">--preset</span> windows-x64-trace</span></code></pre></div><p>Utilisez <code>portable-trace</code> avec Ninja sur les autres plateformes de bureau. Le script accepte aussi <code>--trace</code>\net <code>--cyinsightlib &lt;dossier-source&gt;</code>. Avec le suivi actif, la résolution essaie la cible parent\n<code>CyInsightLib::CyInsightLib</code>, un paquet CyInsightLib 0.1.0 installé, puis la révision GitHub\n<code>fc67532b4e4d4a848820e537b594ccb003ef3895</code>. Le dépôt privé utilise votre gestionnaire d&#39;identifiants Git habituel ;\nne placez jamais d&#39;identifiants dans l&#39;URL ou les fichiers CMake. <code>FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB</code> fournit des sources locales.</p>\n<p>La solution de repli compile un runtime partagé unique. Ses options sont limitées en portée pour préserver\nles réglages de SDL3 et de l&#39;hôte. Aucune instrumentation CySlyn n&#39;est ajoutée à SDL3, Vulkan-Headers, CyDoc ou au runtime lui-même.</p>\n<h2 id=\"session\">L&#39;application possède la session<a class=\"heading-anchor\" href=\"#/fr/tracing/session\" aria-label=\"Lien vers L&#39;application possède la session\">#</a></h2><p>Fournissez le runtime commun avant <code>add_subdirectory(CySlyn)</code> dans un projet parent et activez <code>CYSLYN_TRACE</code>.\nL&#39;application lie le même runtime et pilote <code>cyi::Session</code> ; CySlyn ne crée ni session, ni thread, ni fichier de trace.\nAvec des DLL/plugins, tous les modules instrumentés doivent résoudre le même runtime partagé, avec compilateur,\narchitecture, runtime C++ et configuration Debug/Release compatibles.</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>cpp</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-cpp\"><span class=\"code-line\" id=\"code-2-L1\" data-line=\"1\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&lt;CyInsightLib/CyInsight.hpp></span></span></span><span class=\"code-line\" id=\"code-2-L2\" data-line=\"2\"> </span><span class=\"code-line\" id=\"code-2-L3\" data-line=\"3\">cyi<span class=\"token double-colon punctuation\">::</span>Session session<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L4\" data-line=\"4\">cyi<span class=\"token double-colon punctuation\">::</span>Config config<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L5\" data-line=\"5\">config<span class=\"token punctuation\">.</span>file <span class=\"token operator\">=</span> <span class=\"token string\">\"capture.cytrace\"</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L6\" data-line=\"6\">std<span class=\"token double-colon punctuation\">::</span>string error<span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L7\" data-line=\"7\"><span class=\"token keyword\">const</span> <span class=\"token keyword\">bool</span> tracing <span class=\"token operator\">=</span> session<span class=\"token punctuation\">.</span><span class=\"token function\">Start</span><span class=\"token punctuation\">(</span>config<span class=\"token punctuation\">,</span> error<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span><span class=\"code-line\" id=\"code-2-L8\" data-line=\"8\"><span class=\"token comment\">// Executer l'application meme si le suivi n'a pas pu demarrer.</span></span><span class=\"code-line\" id=\"code-2-L9\" data-line=\"9\"><span class=\"token comment\">// Les limites d'images et noms de threads appartiennent a l'application.</span></span><span class=\"code-line\" id=\"code-2-L10\" data-line=\"10\"><span class=\"token comment\">// Fermer les portees et rejoindre les producteurs avant l'arret/dechargement.</span></span><span class=\"code-line\" id=\"code-2-L11\" data-line=\"11\">session<span class=\"token punctuation\">.</span><span class=\"token function\">Stop</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span></span></code></pre></div><p>Appelez <code>Read()</code> depuis un overlay ou un chemin de contrôle, hors du travail mesuré. Un <code>config.file</code> vide\nactive uniquement la collecte directe. Avec <code>background_thread=false</code>, appelez explicitement <code>Pump()</code>.\nVoir le <a href=\"https://github.com/MrMybal/CyInsightLib/blob/main/docs/Integration.md\" target=\"_blank\" rel=\"noopener noreferrer\">guide amont d&#39;intégration des sessions</a>.</p>\n<h2 id=\"capture\">Capturer un exemple<a class=\"heading-anchor\" href=\"#/fr/tracing/capture\" aria-label=\"Lien vers Capturer un exemple\">#</a></h2><p>Le preset de suivi construit une petite application headless qui possède sa session et ses limites d&#39;images :</p>\n<div class=\"code-block\"><div class=\"code-toolbar\"><span>sh</span><button type=\"button\" data-copy-code>Copier</button></div><pre><code class=\"language-bash\"><span class=\"code-line\" id=\"code-3-L1\" data-line=\"1\">build/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace</span></code></pre></div><p>Pour un build portable, lancez <code>build/portable-trace/cyslyn_example_TraceCapture</code>. Le fichier contient les\névénements natifs CyInsightLib et peut être relu par son lecteur de traces. Les exemples/tests Windows copient\nla DLL du runtime près de l&#39;exécutable. Les paquets instrumentés installés résolvent CyInsightLib via\n<code>find_dependency</code> ; déployez le runtime compatible avec l&#39;application. Les paquets ordinaires n&#39;ont pas cette dépendance.</p>\n<h2 id=\"measurements\">Mesures disponibles<a class=\"heading-anchor\" href=\"#/fr/tracing/measurements\" aria-label=\"Lien vers Mesures disponibles\">#</a></h2><p>Les portées préfixées <code>CySlyn.</code> couvrent la durée de vie système/fenêtre, collecte et attente d&#39;événements,\nchangements de plein écran, presse-papiers/dialogues, requêtes moniteur/HDR et opérations de surface Vulkan.\nLes portées du backend SDL3 mesurent les appels CySlyn autour du backend natif ; elles n&#39;instrumentent pas les\ninternes de SDL. Les portées Vulkan mesurent la gestion CPU des surfaces, pas le temps de rendu GPU.</p>\n<p><code>CySlyn.EventQueue.events</code> et <code>.textBytes</code> échantillonnent l&#39;utilisation juste avant <code>clear()</code>.\n<code>.dropped</code> et <code>.truncated</code> échantillonnent les compteurs cumulés de la file, remis à zéro uniquement par\n<code>resetCounters()</code>. <code>CySlyn.EventQueue.full</code> et <code>.textTruncated</code> marquent la saturation. Plusieurs files\npartagent les noms des métriques ; la capture n&#39;ajoute pas d&#39;identité par file. Texte saisi, titres de fenêtres,\ncontenu du presse-papiers et chemins sélectionnés ne sont pas enregistrés comme charges de trace.</p>\n",
+      "text": "Activer l'instrumentation # CYSLYN_TRACE vaut OFF par défaut. OFF n'exige ni sources, ni headers, ni runtime CyInsightLib : les macros privées disparaissent et leurs arguments ne sont pas évalués. SDL3 reste résolu localement comme auparavant. sh Copier cmake --preset windows-x64-trace cmake --build --preset windows-x64-trace ctest --preset windows-x64-trace Utilisez portable-trace avec Ninja sur les autres plateformes de bureau. Le script accepte aussi --trace et --cyinsightlib <dossier-source> . Avec le suivi actif, la résolution essaie la cible parent CyInsightLib::CyInsightLib , un paquet CyInsightLib 0.1.0 installé, puis la révision GitHub fc67532b4e4d4a848820e537b594ccb003ef3895 . Le dépôt privé utilise votre gestionnaire d'identifiants Git habituel ; ne placez jamais d'identifiants dans l'URL ou les fichiers CMake. FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB fournit des sources locales. La solution de repli compile un runtime partagé unique. Ses options sont limitées en portée pour préserver les réglages de SDL3 et de l'hôte. Aucune instrumentation CySlyn n'est ajoutée à SDL3, Vulkan-Headers, CyDoc ou au runtime lui-même. L'application possède la session # Fournissez le runtime commun avant add_subdirectory(CySlyn) dans un projet parent et activez CYSLYN_TRACE . L'application lie le même runtime et pilote cyi::Session ; CySlyn ne crée ni session, ni thread, ni fichier de trace. Avec des DLL/plugins, tous les modules instrumentés doivent résoudre le même runtime partagé, avec compilateur, architecture, runtime C++ et configuration Debug/Release compatibles. cpp Copier # include <CyInsightLib/CyInsight.hpp> cyi :: Session session ; cyi :: Config config ; config . file = \"capture.cytrace\" ; std :: string error ; const bool tracing = session . Start ( config , error ) ; // Executer l'application meme si le suivi n'a pas pu demarrer. // Les limites d'images et noms de threads appartiennent a l'application. // Fermer les portees et rejoindre les producteurs avant l'arret/dechargement. session . Stop ( ) ; Appelez Read() depuis un overlay ou un chemin de contrôle, hors du travail mesuré. Un config.file vide active uniquement la collecte directe. Avec background_thread=false , appelez explicitement Pump() . Voir le guide amont d'intégration des sessions . Capturer un exemple # Le preset de suivi construit une petite application headless qui possède sa session et ses limites d'images : sh Copier build/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace Pour un build portable, lancez build/portable-trace/cyslyn_example_TraceCapture . Le fichier contient les événements natifs CyInsightLib et peut être relu par son lecteur de traces. Les exemples/tests Windows copient la DLL du runtime près de l'exécutable. Les paquets instrumentés installés résolvent CyInsightLib via find_dependency ; déployez le runtime compatible avec l'application. Les paquets ordinaires n'ont pas cette dépendance. Mesures disponibles # Les portées préfixées CySlyn. couvrent la durée de vie système/fenêtre, collecte et attente d'événements, changements de plein écran, presse-papiers/dialogues, requêtes moniteur/HDR et opérations de surface Vulkan. Les portées du backend SDL3 mesurent les appels CySlyn autour du backend natif ; elles n'instrumentent pas les internes de SDL. Les portées Vulkan mesurent la gestion CPU des surfaces, pas le temps de rendu GPU. CySlyn.EventQueue.events et .textBytes échantillonnent l'utilisation juste avant clear() . .dropped et .truncated échantillonnent les compteurs cumulés de la file, remis à zéro uniquement par resetCounters() . CySlyn.EventQueue.full et .textTruncated marquent la saturation. Plusieurs files partagent les noms des métriques ; la capture n'ajoute pas d'identité par file. Texte saisi, titres de fenêtres, contenu du presse-papiers et chemins sélectionnés ne sont pas enregistrés comme charges de trace. cmake --preset windows-x64-trace cmake --build --preset windows-x64-trace ctest --preset windows-x64-trace #include <CyInsightLib/CyInsight.hpp> cyi::Session session; cyi::Config config; config.file = \"capture.cytrace\"; std::string error; const bool tracing = session.Start(config, error); // Executer l'application meme si le suivi n'a pas pu demarrer. // Les limites d'images et noms de threads appartiennent a l'application. // Fermer les portees et rejoindre les producteurs avant l'arret/dechargement. session.Stop(); build/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace",
+      "headings": [
+        {
+          "id": "build",
+          "text": "Activer l'instrumentation",
+          "level": 2
+        },
+        {
+          "id": "session",
+          "text": "L'application possède la session",
+          "level": 2
+        },
+        {
+          "id": "capture",
+          "text": "Capturer un exemple",
+          "level": 2
+        },
+        {
+          "id": "measurements",
+          "text": "Mesures disponibles",
+          "level": 2
+        }
+      ],
+      "anchors": [
+        "L1",
+        "L2",
+        "L3",
+        "code-2-L1",
+        "code-2-L2",
+        "code-2-L3",
+        "code-2-L4",
+        "code-2-L5",
+        "code-2-L6",
+        "code-2-L7",
+        "code-2-L8",
+        "code-2-L9",
+        "code-2-L10",
+        "code-2-L11",
+        "code-3-L1"
+      ],
+      "searchSections": [
+        {
+          "anchor": "build",
+          "start": 28,
+          "end": 1139
+        },
+        {
+          "anchor": "session",
+          "start": 1175,
+          "end": 2287
+        },
+        {
+          "anchor": "capture",
+          "start": 2310,
+          "end": 2948
+        },
+        {
+          "anchor": "measurements",
+          "start": 2971,
+          "end": 3899
+        }
+      ],
+      "languages": [
+        "bash",
+        "cpp"
+      ],
+      "code": "cmake --preset windows-x64-trace\ncmake --build --preset windows-x64-trace\nctest --preset windows-x64-trace\n#include <CyInsightLib/CyInsight.hpp>\n\ncyi::Session session;\ncyi::Config config;\nconfig.file = \"capture.cytrace\";\nstd::string error;\nconst bool tracing = session.Start(config, error);\n// Executer l'application meme si le suivi n'a pas pu demarrer.\n// Les limites d'images et noms de threads appartiennent a l'application.\n// Fermer les portees et rejoindre les producteurs avant l'arret/dechargement.\nsession.Stop();\nbuild/windows-x64-trace/Release/cyslyn_example_TraceCapture.exe capture.cytrace",
+      "assets": [],
+      "links": [
+        "https://github.com/MrMybal/CyInsightLib/blob/main/docs/Integration.md"
+      ],
+      "kind": "guide",
+      "revision": "624f5d54be23"
     },
     {
       "id": "troubleshooting",

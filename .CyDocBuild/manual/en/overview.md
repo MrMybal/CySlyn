@@ -4,7 +4,7 @@ title: CySlyn
 description: Start with windows, raw events and GPU surfaces.
 section: Manual
 order: 0
-revision: 1
+revision: 2
 ---
 
 ## Purpose {#purpose}
@@ -26,6 +26,7 @@ CyPylor can receive raw events while sharing SDL3.
 - [Use OS services and mobile lifecycle](doc:os-services#dialogs).
 - [Simulate a headless desktop](doc:headless#simulation).
 - [Find public APIs and error contracts](doc:api#headers).
+- [Capture CySlyn operations with CyInsightLib](doc:tracing#build).
 - [Resolve common problems](doc:troubleshooting#backend).
 
 ## Versions and platforms {#versions}

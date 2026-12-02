@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 MrMybal CyberAlien
 #include "Backend.h"
+#include "Trace.h"
 
 #include <cstdlib>
 #include <string>
@@ -51,6 +52,7 @@ bool WindowSystem::isBackendAvailable(BackendKind kind) noexcept {
 }
 
 Result<std::unique_ptr<WindowSystem>> WindowSystem::create(const WindowSystemDesc& desc) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.create");
     const BackendKind kind = desc.backend == BackendKind::Auto ? resolveAuto() : desc.backend;
     std::unique_ptr<detail::Backend> backend;
     if (kind == BackendKind::Null) {
@@ -69,14 +71,23 @@ Result<std::unique_ptr<WindowSystem>> WindowSystem::create(const WindowSystemDes
 }
 
 WindowSystem::WindowSystem(std::unique_ptr<detail::Backend> backend) noexcept : backend_(std::move(backend)) {}
-WindowSystem::~WindowSystem() = default;
+WindowSystem::~WindowSystem() {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.destroy");
+    backend_.reset();
+}
 
 BackendKind WindowSystem::backend() const noexcept { return backend_->kind(); }
 const char* WindowSystem::backendName() const noexcept { return backend_->name(); }
 NativePlatform WindowSystem::platform() const noexcept { return backend_->platform(); }
 
-Status WindowSystem::pollEvents(EventQueue& queue) { return backend_->pollEvents(queue); }
-Status WindowSystem::waitEvents(EventQueue& queue, std::uint32_t timeoutMs) { return backend_->waitEvents(queue, timeoutMs); }
+Status WindowSystem::pollEvents(EventQueue& queue) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.pollEvents");
+    return backend_->pollEvents(queue);
+}
+Status WindowSystem::waitEvents(EventQueue& queue, std::uint32_t timeoutMs) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.waitEvents");
+    return backend_->waitEvents(queue, timeoutMs);
+}
 void WindowSystem::wakeUp() noexcept { backend_->wakeUp(); }
 
 std::vector<MonitorInfo> WindowSystem::monitors() const { return backend_->monitors(); }
@@ -87,14 +98,21 @@ Result<DisplayMode> WindowSystem::closestDisplayMode(MonitorId monitor, Extent2D
     return backend_->closestDisplayMode(monitor, size, milliHz);
 }
 
-Result<WindowId> WindowSystem::createWindow(const WindowDesc& desc) { return backend_->createWindow(desc); }
-Status WindowSystem::destroyWindow(WindowId window) { return backend_->destroyWindow(window); }
+Result<WindowId> WindowSystem::createWindow(const WindowDesc& desc) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.createWindow");
+    return backend_->createWindow(desc);
+}
+Status WindowSystem::destroyWindow(WindowId window) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.destroyWindow");
+    return backend_->destroyWindow(window);
+}
 std::vector<WindowId> WindowSystem::windows() const { return backend_->windows(); }
 Result<WindowState> WindowSystem::windowState(WindowId window) const { return backend_->windowState(window); }
 Result<NativeWindowHandle> WindowSystem::nativeHandle(WindowId window) const { return backend_->nativeHandle(window); }
 Status WindowSystem::setWindowTitle(WindowId window, std::string_view title) { return backend_->setWindowTitle(window, title); }
 Status WindowSystem::setWindowPosition(WindowId window, Point2D position) { return backend_->setWindowPosition(window, position); }
 Status WindowSystem::setWindowSize(WindowId window, Extent2D size) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.setWindowSize");
     if (size.isEmpty()) return Status(StatusCode::InvalidArgument, "Window size must be non-zero");
     return backend_->setWindowSize(window, size);
 }
@@ -102,6 +120,7 @@ Status WindowSystem::setWindowSizeLimits(WindowId window, Extent2D minSize, Exte
     return backend_->setWindowSizeLimits(window, minSize, maxSize);
 }
 Status WindowSystem::setWindowMode(WindowId window, WindowMode mode, const DisplayMode* exclusiveMode) {
+    CYSLYN_TRACE_SCOPE("CySlyn.WindowSystem.setWindowMode");
     return backend_->setWindowMode(window, mode, exclusiveMode);
 }
 Status WindowSystem::setWindowBordered(WindowId window, bool bordered) { return backend_->setWindowBordered(window, bordered); }
@@ -169,9 +188,13 @@ HeadlessControl* WindowSystem::headless() noexcept { return backend_->headless()
 
 // --- os/Clipboard.h, os/FileDialog.h ----------------------------------------------------------------
 Status setClipboardText(WindowSystem& system, std::string_view utf8) {
+    CYSLYN_TRACE_SCOPE("CySlyn.Clipboard.setText");
     return detail::WindowSystemAccess::backend(system).setClipboardText(utf8);
 }
-Result<std::string> clipboardText(WindowSystem& system) { return detail::WindowSystemAccess::backend(system).clipboardText(); }
+Result<std::string> clipboardText(WindowSystem& system) {
+    CYSLYN_TRACE_SCOPE("CySlyn.Clipboard.text");
+    return detail::WindowSystemAccess::backend(system).clipboardText();
+}
 bool hasClipboardText(WindowSystem& system) { return detail::WindowSystemAccess::backend(system).hasClipboardText(); }
 Status setPrimarySelectionText(WindowSystem& system, std::string_view utf8) {
     return detail::WindowSystemAccess::backend(system).setPrimarySelectionText(utf8);
@@ -180,6 +203,7 @@ Result<std::string> primarySelectionText(WindowSystem& system) {
     return detail::WindowSystemAccess::backend(system).primarySelectionText();
 }
 Result<std::uint64_t> showFileDialog(WindowSystem& system, const FileDialogDesc& desc) {
+    CYSLYN_TRACE_SCOPE("CySlyn.FileDialog.show");
     if (desc.kind == FileDialogKind::SaveFile && desc.allowMultiple) {
         return Status(StatusCode::InvalidArgument, "Save dialogs cannot select multiple files");
     }

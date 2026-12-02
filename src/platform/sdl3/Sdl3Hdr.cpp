@@ -5,6 +5,7 @@
 // DXGI 1.6 output description adds the EDID peak / full-frame / minimum luminance that Cyveyl's AgX tone
 // mapper needs. Other platforms keep 0 ("unknown") and rely on SDR white * headroom.
 #include "Sdl3Backend.h"
+#include "../../core/Trace.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -32,6 +33,7 @@ void releaseCom(T*& p) noexcept {
 } // namespace
 
 bool queryOutputLuminance(void* hmonitor, HdrCapabilities& hdr) noexcept {
+    CYSLYN_TRACE_SCOPE("CySlyn.HDR.queryOutputLuminance");
     IDXGIFactory1* factory = nullptr;
     if (FAILED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&factory)))) return false;
     bool found = false;

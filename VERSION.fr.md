@@ -2,6 +2,12 @@
 
 [English](VERSION.md)
 
+## Non publié
+
+- Intégration facultative `CYSLYN_TRACE` avec un runtime CyInsightLib commun, portées privées fenêtres/événements/OS/Vulkan,
+  métriques de saturation de file et exemple de capture piloté par l'hôte.
+- Presets de suivi et résolution du paquet installé ; les builds désactivés ne nécessitent ni SDK ni runtime CyInsightLib.
+
 ## 0.1.0 (2026-11-28)
 
 - Première bibliothèque statique C++20 autonome de fenêtrage, écrans, cycle de vie OS et surfaces GPU de Cyngine (MIT).

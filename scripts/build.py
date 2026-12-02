@@ -1,6 +1,9 @@
-"""Configure and build the static CySlyn libraries (no test or example is launched). Never downloads anything.
+"""Configure and build the static CySlyn libraries (no test or example is launched).
 
-Usage: python scripts/build.py [--preset windows-x64|portable|...] [--sdl3 PATH] [--headless] [--tests] [--install PREFIX]
+Default builds never download dependencies. --trace may fetch the pinned CyInsightLib revision.
+
+Usage: python scripts/build.py [--preset windows-x64|portable|...] [--sdl3 PATH] [--headless] [--tests]
+                              [--trace] [--cyinsightlib PATH] [--install PREFIX]
 """
 import argparse
 import shutil
@@ -26,6 +29,8 @@ def main():
     p.add_argument('--sdl3', type=Path, help='local SDL3 source tree (CYSLYN_SDL3_SOURCE_DIR); default: auto-detect')
     p.add_argument('--headless', action='store_true', help='Null backend only (CYSLYN_WITH_SDL3=OFF)')
     p.add_argument('--tests', action='store_true', help='also build tests and examples (does not run them)')
+    p.add_argument('--trace', action='store_true', help='instrument CySlyn with the common CyInsightLib runtime')
+    p.add_argument('--cyinsightlib', type=Path, help='local CyInsightLib source tree (optional offline override)')
     p.add_argument('--config', default='Release', help='multi-config generators only')
     p.add_argument('--install', type=Path, help='install prefix, e.g. build/install')
     a = p.parse_args()
@@ -35,7 +40,13 @@ def main():
     configure = [cmake, '--preset', a.preset,
                  '-DCYSLYN_BUILD_TESTS=' + ('ON' if a.tests else 'OFF'),
                  '-DCYSLYN_BUILD_EXAMPLES=' + ('ON' if a.tests else 'OFF'),
+                 '-DCYSLYN_TRACE=' + ('ON' if a.trace else 'OFF'),
                  '-DCYSLYN_WITH_SDL3=' + ('OFF' if a.headless else 'ON')]
+    if a.cyinsightlib:
+        cyinsightlib = a.cyinsightlib.resolve()
+        if not (cyinsightlib / 'include/CyInsightLib/Macros.hpp').is_file():
+            p.error('--cyinsightlib must point to a CyInsightLib source tree')
+        configure.append(f'-DFETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB={cyinsightlib}')
     if a.sdl3:
         sdl3 = a.sdl3.resolve()
         if not (sdl3 / 'include/SDL3/SDL.h').is_file():

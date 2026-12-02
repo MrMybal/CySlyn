@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 MrMybal CyberAlien
 #include <cyslyn/events/EventQueue.h>
+#include "Trace.h"
 
 #include <algorithm>
 #include <cstring>
@@ -26,6 +27,7 @@ std::string_view truncateUtf8(std::string_view text, std::size_t maxBytes) noexc
 }
 
 EventQueue::EventQueue(const EventQueueDesc& desc) : storage_(std::make_unique<Storage>()) {
+    CYSLYN_TRACE_SCOPE("CySlyn.EventQueue.create");
     storage_->events.resize(std::max<std::uint32_t>(desc.eventCapacity, 1u));
     storage_->arena.resize(desc.textArenaBytes);
 }
@@ -38,6 +40,7 @@ bool EventQueue::push(const OsEvent& event) noexcept {
     Storage& s = *storage_;
     if (s.eventCount >= s.events.size()) {
         ++s.dropped;
+        CYSLYN_TRACE_EVENT("CySlyn.EventQueue.full");
         return false;
     }
     s.events[s.eventCount++] = event;
@@ -48,7 +51,10 @@ TextRef EventQueue::storeText(std::string_view text) noexcept {
     Storage& s = *storage_;
     const std::size_t room = s.arena.size() - s.arenaUsed;
     const std::string_view stored = truncateUtf8(text, room);
-    if (stored.size() != text.size()) ++s.truncated;
+    if (stored.size() != text.size()) {
+        ++s.truncated;
+        CYSLYN_TRACE_EVENT("CySlyn.EventQueue.textTruncated");
+    }
     TextRef ref{s.arenaUsed, static_cast<std::uint32_t>(stored.size())};
     if (!stored.empty()) std::memcpy(s.arena.data() + s.arenaUsed, stored.data(), stored.size());
     s.arenaUsed += ref.size;
@@ -59,6 +65,7 @@ bool EventQueue::pushWithText(OsEvent event, std::string_view text, TextSlot slo
     Storage& s = *storage_;
     if (s.eventCount >= s.events.size()) {
         ++s.dropped;
+        CYSLYN_TRACE_EVENT("CySlyn.EventQueue.full");
         return false;
     }
     const TextRef ref = storeText(text);
@@ -73,6 +80,11 @@ bool EventQueue::pushWithText(OsEvent event, std::string_view text, TextSlot slo
 }
 
 void EventQueue::clear() noexcept {
+    CYSLYN_TRACE_SCOPE("CySlyn.EventQueue.clear");
+    CYSLYN_TRACE_VALUE(QueueEvents, storage_->eventCount);
+    CYSLYN_TRACE_VALUE(QueueTextBytes, storage_->arenaUsed);
+    CYSLYN_TRACE_VALUE(QueueDropped, storage_->dropped);
+    CYSLYN_TRACE_VALUE(QueueTruncated, storage_->truncated);
     storage_->eventCount = 0;
     storage_->arenaUsed = 0;
 }

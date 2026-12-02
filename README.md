@@ -41,6 +41,7 @@ Vulkan headers. Input actions and gamepad semantics belong to the consuming appl
 - **OS services:** clipboard, asynchronous native file dialogs, power, screen-saver control, theme and mobile lifecycle events.
 - **Vulkan bridge:** loader access, instance extensions, presentation support and surface creation in `CySlyn::VulkanSurface`.
 - **Integration:** CMake exports, local SDL3 resolution, shared SDL3 subsystems and preservation of other clients' event ranges.
+- **Diagnostics:** optional CyInsightLib scopes and queue metrics from CySlyn, collected by the host application's session.
 
 ---
 
@@ -95,6 +96,11 @@ On Windows, use `windows-x64-headless` in those three commands. See the manual f
 the event loop, [HDR](Documentation/Documentation.html#/en/displays) and
 [Vulkan integration](Documentation/Documentation.html#/en/vulkan).
 
+For tracing, use `cmake --preset windows-x64-trace` (or `portable-trace`), build and run CTest with the
+matching preset. `CYSLYN_TRACE=ON` reuses a parent/runtime package or fetches the pinned private CyInsightLib
+revision using your Git credentials. OFF needs no CyInsightLib and emits no tracing calls. The application
+owns the session; see [capturing a trace](Documentation/Documentation.html#/en/tracing).
+
 ---
 
 ## License
@@ -105,6 +111,7 @@ Retain the complete third-party notices when redistributing the corresponding co
 | Library · source | License · text | Use / scope |
 | --- | --- | --- |
 | [SDL3 3.4.2](https://github.com/libsdl-org/SDL/tree/release-3.4.2) | [zlib](third_party/licenses/SDL3-zlib.txt) | Private static OS backend; optional in headless-only builds. |
+| [CyInsightLib 0.1.0](https://github.com/MrMybal/CyInsightLib) | [MIT](third_party/licenses/CyInsightLib-MIT.txt) | Optional common tracing runtime, only with `CYSLYN_TRACE=ON`. |
 | [Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers) | [Apache-2.0 OR MIT](https://github.com/KhronosGroup/Vulkan-Headers/blob/main/LICENSE.md) | Optional tests and example headers; not included in the library. |
 | [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc/tree/v0.2.0) | [MIT](Documentation/DocData/licenses/CyDoc-MIT.txt) | Documentation generator and bundled HTML reader; separate from the C++ runtime. |
 

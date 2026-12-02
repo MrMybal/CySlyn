@@ -4,7 +4,7 @@ title: CySlyn
 description: Découvrir fenêtres, événements bruts et surfaces GPU.
 section: Manuel
 order: 0
-sourceRevision: 1
+sourceRevision: 2
 ---
 
 ## Rôle {#purpose}
@@ -26,6 +26,7 @@ Vulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3.
 - [Utiliser les services OS et le cycle de vie mobile](doc:os-services#dialogs).
 - [Simuler un bureau headless](doc:headless#simulation).
 - [Trouver les API publiques et contrats d'erreur](doc:api#headers).
+- [Capturer les opérations CySlyn avec CyInsightLib](doc:tracing#build).
 - [Résoudre les problèmes courants](doc:troubleshooting#backend).
 
 ## Versions et plateformes {#versions}
