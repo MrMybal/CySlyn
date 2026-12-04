@@ -6,7 +6,7 @@
 
 #define CYSLYN_VERSION_MAJOR 0
 #define CYSLYN_VERSION_MINOR 1
-#define CYSLYN_VERSION_PATCH 0
+#define CYSLYN_VERSION_PATCH 1
 
 namespace cyslyn {
 
@@ -17,7 +17,7 @@ struct Version {
 };
 
 inline constexpr Version kVersion{CYSLYN_VERSION_MAJOR, CYSLYN_VERSION_MINOR, CYSLYN_VERSION_PATCH};
-inline constexpr const char* kVersionString = "0.1.0";
+inline constexpr const char* kVersionString = "0.1.1";
 
 /// Version of the library actually linked (may differ from kVersion if headers and binaries mismatch).
 [[nodiscard]] Version linkedVersion() noexcept;

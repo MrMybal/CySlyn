@@ -2,11 +2,13 @@
 
 [English](VERSION.md)
 
-## Non publié
+## 0.1.1 (2026-12-04)
 
 - Intégration facultative `CYSLYN_TRACE` avec un runtime CyInsightLib commun, portées privées fenêtres/événements/OS/Vulkan,
   métriques de saturation de file et exemple de capture piloté par l'hôte.
 - Presets de suivi et résolution du paquet installé ; les builds désactivés ne nécessitent ni SDK ni runtime CyInsightLib.
+- Runtime CyInsightLib épinglé en 0.1.1 (révision `bc844721`, format de trace 1.1) ; les paquets installés doivent
+  correspondre exactement à cette version, car CyInsightLib ne promet pas de compatibilité binaire entre versions.
 
 ## 0.1.0 (2026-11-28)
 

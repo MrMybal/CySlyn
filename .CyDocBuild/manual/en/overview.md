@@ -9,7 +9,7 @@ revision: 2
 
 ## Purpose {#purpose}
 
-CySlyn 0.1.0 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine.
+CySlyn 0.1.1 is the standalone C++20 windowing, display/HDR, OS-lifecycle and GPU-surface layer of Cyngine.
 A private SDL3 backend serves native platforms; Null provides a deterministic simulated desktop.
 Public headers contain standard C++ types and opaque native/GPU handles.
 
@@ -33,7 +33,7 @@ CyPylor can receive raw events while sharing SDL3.
 
 | Component | Version | Role / license |
 | --- | --- | --- |
-| CySlyn | 0.1.0 | C++ static library, MIT |
+| CySlyn | 0.1.1 | C++ static library, MIT |
 | SDL3 | 3.4.2 reference backend | Private OS backend, zlib |
 | CyDoc | 0.2.0 | HTML reader, MIT |
 

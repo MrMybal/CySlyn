@@ -1,4 +1,4 @@
-# CySlyn 0.1.0 — consumer handoff (Cyveyl, CyPylor, Cyngine)
+# CySlyn 0.1.1 — consumer handoff (Cyveyl, CyPylor, Cyngine)
 
 This is the integration contract for the public library. See the [manual](../Documentation/Documentation.html#/en/integration) for task-oriented guidance and the limitations below before choosing a platform.
 

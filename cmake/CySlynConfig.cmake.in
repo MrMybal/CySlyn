@@ -8,7 +8,8 @@ set(CySlyn_TRACE_ENABLED @CYSLYN_TRACE@)
 set(CySlyn_SDL3_VERSION "@CYSLYN_SDL3_VERSION@")
 
 if(CySlyn_TRACE_ENABLED AND NOT TARGET CyInsightLib::CyInsightLib)
-    find_dependency(CyInsightLib 0.1.0 CONFIG)
+    # Same runtime version CySlyn was compiled against (CyInsightLib has no cross-release ABI promise).
+    find_dependency(CyInsightLib @CYSLYN_CYINSIGHTLIB_VERSION@ EXACT CONFIG)
 endif()
 
 # CySlyn::Core links SDL3::SDL3-static privately ($<LINK_ONLY:...>): consumers only need the archive, never the

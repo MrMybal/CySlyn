@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.24)
 
 project(CySlyn
-    VERSION 0.1.0
+    VERSION 0.1.1
     DESCRIPTION "Standalone C++20 windowing, displays/HDR, OS lifecycle and GPU surface layer of Cyngine"
     LANGUAGES C CXX
 )

@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CySlyn</strong><br><sub>Fenêtres · Écrans · Événements OS</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>Licence de la bibliothèque</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.1.0</strong></a><br><strong>Première publication des sources</strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.1.1</strong></a><br><strong>Publication des sources</strong></p>
       <p><sub>Windows · Linux · Android¹</sub></p>
     </td>
   </tr>
@@ -20,7 +20,7 @@
 Fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de **Cyngine**, fournis dans une bibliothèque statique
 C++20 autonome pour les développeurs de moteurs, de moteurs de rendu et d'outils de bureau.
 
-> **0.1.0 · Première publication des sources**
+> **0.1.1 · Publication des sources**
 >
 > Aucun statut Alpha, Beta ou Stable n'a été établi. Windows et Linux sont les cibles de bureau exercées.
 > ¹Android arm64 est couvert uniquement en compilation/édition de liens ; macOS/iOS restent non vérifiés.
@@ -114,7 +114,7 @@ Conservez les notices tierces complètes lors de la redistribution des composant
 | Bibliothèque · sources | Licence · texte | Utilisation / périmètre |
 | --- | --- | --- |
 | [SDL3 3.4.2](https://github.com/libsdl-org/SDL/tree/release-3.4.2) | [zlib](third_party/licenses/SDL3-zlib.txt) | Backend OS statique privé ; facultatif en compilation headless seule. |
-| [CyInsightLib 0.1.0](https://github.com/MrMybal/CyInsightLib) | [MIT](third_party/licenses/CyInsightLib-MIT.txt) | Runtime de suivi commun facultatif, uniquement avec `CYSLYN_TRACE=ON`. |
+| [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib) | [MIT](third_party/licenses/CyInsightLib-MIT.txt) | Runtime de suivi commun facultatif, uniquement avec `CYSLYN_TRACE=ON`. |
 | [Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers) | [Apache-2.0 OU MIT](https://github.com/KhronosGroup/Vulkan-Headers/blob/main/LICENSE.md) | Headers facultatifs des tests et exemples ; absents de la bibliothèque. |
 | [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc/tree/v0.2.0) | [MIT](Documentation/DocData/licenses/CyDoc-MIT.txt) | Générateur de documentation et lecteur HTML embarqué ; distinct du runtime C++. |
 

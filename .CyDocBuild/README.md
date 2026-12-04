@@ -1,6 +1,6 @@
 # Documentation toolchain
 
-The reader uses **CyDoc 0.2.0**, independently of CySlyn 0.1.0. Node.js 22+ is needed only for generation.
+The reader uses **CyDoc 0.2.0**, independently of CySlyn 0.1.1. Node.js 22+ is needed only for generation.
 CyDoc is consumed from its official built checkout, not from an unrelated npm package.
 
 ```sh

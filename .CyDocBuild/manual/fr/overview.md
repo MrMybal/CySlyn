@@ -9,7 +9,7 @@ sourceRevision: 2
 
 ## Rôle {#purpose}
 
-CySlyn 0.1.0 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine.
+CySlyn 0.1.1 est la couche C++20 autonome de fenêtrage, écrans/HDR, cycle de vie OS et surfaces GPU de Cyngine.
 Un backend SDL3 privé dessert les plateformes natives ; Null fournit un bureau simulé déterministe.
 Les headers publics contiennent les types standard C++ et des handles natifs/GPU opaques.
 
@@ -33,7 +33,7 @@ Vulkan ; CyPylor peut recevoir les événements bruts tout en partageant SDL3.
 
 | Composant | Version | Rôle / licence |
 | --- | --- | --- |
-| CySlyn | 0.1.0 | Bibliothèque statique C++, MIT |
+| CySlyn | 0.1.1 | Bibliothèque statique C++, MIT |
 | SDL3 | 3.4.2, backend de référence | Backend OS privé, zlib |
 | CyDoc | 0.2.0 | Lecteur HTML, MIT |
 

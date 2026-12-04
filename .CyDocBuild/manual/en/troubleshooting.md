@@ -38,6 +38,6 @@ If rendering looks scaled or clipped, use framebuffer pixels rather than logical
 | Pen | Direct pen events discarded; SDL mouse/touch synthesis remains |
 | File dialogs | Native and asynchronous; keep pumping, handle cancellation |
 
-No Alpha, Beta or Stable designation has been established for 0.1.0.
+No Alpha, Beta or Stable designation has been established for 0.1.1.
 Report reproducible problems to the [issue tracker](https://github.com/MrMybal/CySlyn/issues), including the
 backend name, status message and a minimal example. Use synthetic data and omit private paths and credentials.

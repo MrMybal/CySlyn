@@ -21,8 +21,9 @@ ctest --preset windows-x64-trace
 
 Utilisez `portable-trace` avec Ninja sur les autres plateformes de bureau. Le script accepte aussi `--trace`
 et `--cyinsightlib <dossier-source>`. Avec le suivi actif, la résolution essaie la cible parent
-`CyInsightLib::CyInsightLib`, un paquet CyInsightLib 0.1.0 installé, puis la révision GitHub
-`fc67532b4e4d4a848820e537b594ccb003ef3895`. Le dépôt privé utilise votre gestionnaire d'identifiants Git habituel ;
+`CyInsightLib::CyInsightLib`, un paquet CyInsightLib installé en version exacte 0.1.1 (aucune compatibilité binaire
+n'est promise entre versions), puis la révision GitHub
+`bc844721f2c1be0d037cc506be4f7d0d921329a4`. Le dépôt privé utilise votre gestionnaire d'identifiants Git habituel ;
 ne placez jamais d'identifiants dans l'URL ou les fichiers CMake. `FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB` fournit des sources locales.
 
 La solution de repli compile un runtime partagé unique. Ses options sont limitées en portée pour préserver

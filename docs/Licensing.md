@@ -37,7 +37,7 @@ standard) and SDL's short key-name strings; the generated files carry the zlib a
 
 ## Other dependencies
 
-CyInsightLib 0.1.0 (revision `fc67532b4e4d4a848820e537b594ccb003ef3895`) is an optional MIT tracing runtime,
+CyInsightLib 0.1.1 (revision `bc844721f2c1be0d037cc506be4f7d0d921329a4`) is an optional MIT tracing runtime,
 used only with `CYSLYN_TRACE=ON`. Its unmodified license is in
 [`third_party/licenses/CyInsightLib-MIT.txt`](../third_party/licenses/CyInsightLib-MIT.txt) and is installed with
 instrumented CySlyn packages. The application supplies one common runtime and owns its session. CySlyn does
