@@ -37,14 +37,14 @@
     },
     {
       "name": "CyInsightLib",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "license": "MIT",
       "repository": "https://github.com/MrMybal/CyInsightLib",
-      "revision": "fc67532b4e4d4a848820e537b594ccb003ef3895",
+      "revision": "bc844721f2c1be0d037cc506be4f7d0d921329a4",
       "linkage": "private, opt-in; one common runtime per process (shared for DLL/plugin hosts)",
       "resolution": [
         "existing CyInsightLib::CyInsightLib target",
-        "find_package(CyInsightLib 0.1.0 CONFIG)",
+        "find_package(CyInsightLib 0.1.1 EXACT CONFIG) (no ABI compatibility across CyInsightLib releases)",
         "FetchContent pinned Git revision; FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB provides an offline override"
       ],
       "network": "only opt-in CYSLYN_TRACE builds may fetch the pinned runtime; OFF requires no CyInsightLib files",
@@ -59,7 +59,8 @@
       "noticePath": "third_party/licenses/CyInsightLib-MIT.txt",
       "copyrights": [
         "Copyright (c) 2026 Cyberalien"
-      ]
+      ],
+      "tag": "v0.1.1"
     }
   ]
 }

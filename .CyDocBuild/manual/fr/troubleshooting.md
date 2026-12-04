@@ -38,6 +38,6 @@ Si le rendu est étiré ou tronqué, utilisez les pixels du framebuffer plutôt 
 | Stylet | Événements directs écartés ; synthèse souris/tactile SDL conservée |
 | Dialogues fichiers | Natifs et asynchrones ; continuer la collecte et gérer l'annulation |
 
-Aucun statut Alpha, Beta ou Stable n'a été établi pour la version 0.1.0.
+Aucun statut Alpha, Beta ou Stable n'a été établi pour la version 0.1.1.
 Signalez les problèmes reproductibles dans le [suivi](https://github.com/MrMybal/CySlyn/issues), avec le nom du
 backend, le message du statut et un exemple minimal. Employez des données fictives et omettez chemins privés et identifiants.

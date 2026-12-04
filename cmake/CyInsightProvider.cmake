@@ -1,13 +1,18 @@
+# Pinned common tracing runtime. CyInsightLib promises no binary compatibility between releases ("rebuild all
+# modules against the same headers and runtime"), so the installed-package lookups require this exact version.
+set(CYSLYN_CYINSIGHTLIB_VERSION "0.1.1")
+set(CYSLYN_CYINSIGHTLIB_REVISION "bc844721f2c1be0d037cc506be4f7d0d921329a4") # tag v0.1.1
+
 # Resolve one process-wide runtime. Only called for opt-in instrumented builds.
 function(cyslyn_resolve_cyinsightlib)
     if(NOT TARGET CyInsightLib::CyInsightLib)
-        find_package(CyInsightLib 0.1.0 CONFIG QUIET)
+        find_package(CyInsightLib ${CYSLYN_CYINSIGHTLIB_VERSION} EXACT CONFIG QUIET)
     endif()
     if(NOT TARGET CyInsightLib::CyInsightLib)
         include(FetchContent)
         FetchContent_Declare(CyInsightLib
             GIT_REPOSITORY https://github.com/MrMybal/CyInsightLib.git
-            GIT_TAG fc67532b4e4d4a848820e537b594ccb003ef3895
+            GIT_TAG ${CYSLYN_CYINSIGHTLIB_REVISION}
             GIT_SUBMODULES ""
         )
         # Function scope keeps dependency settings away from SDL3 and the host.

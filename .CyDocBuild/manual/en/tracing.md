@@ -21,8 +21,9 @@ ctest --preset windows-x64-trace
 
 Use `portable-trace` with Ninja on other desktop platforms. The helper also accepts `--trace` and
 `--cyinsightlib <source-directory>`. With tracing enabled, resolution tries the parent's
-`CyInsightLib::CyInsightLib` target, an installed CyInsightLib 0.1.0 package, then GitHub revision
-`fc67532b4e4d4a848820e537b594ccb003ef3895`. The private repository uses your usual Git credential manager;
+`CyInsightLib::CyInsightLib` target, an installed CyInsightLib package of exactly version 0.1.1 (releases promise no
+binary compatibility), then GitHub revision
+`bc844721f2c1be0d037cc506be4f7d0d921329a4`. The private repository uses your usual Git credential manager;
 never put credentials in the URL or CMake files. `FETCHCONTENT_SOURCE_DIR_CYINSIGHTLIB` supplies local sources.
 
 The fallback builds one shared runtime. Its options are scoped so SDL3 and the host keep their build settings.

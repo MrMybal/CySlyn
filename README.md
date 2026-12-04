@@ -9,7 +9,7 @@
     <td width="400" align="center" valign="middle"><strong>CySlyn</strong><br><sub>Windowing · Displays · OS events</sub></td>
     <td width="300" align="right" valign="top">
       <p><sub>Library license</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
-      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.1.0</strong></a><br><strong>Initial source publication</strong></p>
+      <p><sub>Version</sub><br><a href="VERSION.md"><strong>0.1.1</strong></a><br><strong>Source publication</strong></p>
       <p><sub>Windows · Linux · Android¹</sub></p>
     </td>
   </tr>
@@ -20,7 +20,7 @@
 Windowing, displays/HDR, OS lifecycle and GPU surfaces for **Cyngine**, provided as a standalone C++20 static
 library for engine, renderer and desktop-tool developers.
 
-> **0.1.0 · Initial source publication**
+> **0.1.1 · Source publication**
 >
 > No Alpha, Beta or Stable designation has been established. Windows and Linux are the exercised desktop
 > targets. ¹Android arm64 has build/link coverage only; macOS/iOS remain unverified. See the
@@ -111,7 +111,7 @@ Retain the complete third-party notices when redistributing the corresponding co
 | Library · source | License · text | Use / scope |
 | --- | --- | --- |
 | [SDL3 3.4.2](https://github.com/libsdl-org/SDL/tree/release-3.4.2) | [zlib](third_party/licenses/SDL3-zlib.txt) | Private static OS backend; optional in headless-only builds. |
-| [CyInsightLib 0.1.0](https://github.com/MrMybal/CyInsightLib) | [MIT](third_party/licenses/CyInsightLib-MIT.txt) | Optional common tracing runtime, only with `CYSLYN_TRACE=ON`. |
+| [CyInsightLib 0.1.1](https://github.com/MrMybal/CyInsightLib) | [MIT](third_party/licenses/CyInsightLib-MIT.txt) | Optional common tracing runtime, only with `CYSLYN_TRACE=ON`. |
 | [Vulkan-Headers](https://github.com/KhronosGroup/Vulkan-Headers) | [Apache-2.0 OR MIT](https://github.com/KhronosGroup/Vulkan-Headers/blob/main/LICENSE.md) | Optional tests and example headers; not included in the library. |
 | [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc/tree/v0.2.0) | [MIT](Documentation/DocData/licenses/CyDoc-MIT.txt) | Documentation generator and bundled HTML reader; separate from the C++ runtime. |
 

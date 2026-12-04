@@ -80,6 +80,9 @@ void regression(const std::string& path, bool sdl3) {
     cyi::TraceSummary summary;
     CYSLYN_CHECK(cyi::ReadTrace(path, capture, summary, error, false));
     CYSLYN_CHECK(summary.complete && summary.dropped == 0);
+    // CyInsightLib 0.1.1 writes trace format 1.1; CySlyn's lexical scopes must not raise scope errors.
+    CYSLYN_CHECK(summary.version_minor >= 1);
+    CYSLYN_CHECK(summary.scope_errors == 0);
     CYSLYN_CHECK(capture.has("CySlyn.WindowSystem.createWindow", cyi::Kind::Scope));
     CYSLYN_CHECK(capture.has("CySlyn.WindowSystem.waitEvents", cyi::Kind::Scope));
     CYSLYN_CHECK(capture.has(sdl3 ? "CySlyn.SDL3.pollEvents" : "CySlyn.Null.pollEvents", cyi::Kind::Scope));

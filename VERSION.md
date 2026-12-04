@@ -2,11 +2,13 @@
 
 [Français](VERSION.fr.md)
 
-## Unreleased
+## 0.1.1 (2026-12-04)
 
 - Optional `CYSLYN_TRACE` integration with a common CyInsightLib runtime, private scopes for window/event/OS/Vulkan operations,
   queue pressure metrics and a host-owned capture example.
 - Tracing presets and installed-package resolution; disabled builds need no CyInsightLib SDK or runtime.
+- CyInsightLib runtime pinned to 0.1.1 (revision `bc844721`, trace format 1.1); installed packages must match that
+  version exactly because CyInsightLib promises no binary compatibility across releases.
 
 ## 0.1.0 (2026-11-28)
 
