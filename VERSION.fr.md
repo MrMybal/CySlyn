@@ -31,6 +31,11 @@ applications : la bibliothèque est statique et un champ d'`OsEvent` change de n
   réveillait personne : un outil endormi dans `waitEvents()` voyait le fichier choisi au prochain événement ou à la fin du
   délai. Un `wakeUp()` fait juste avant l'attente se perdait de la même façon : il met maintenant fin au prochain
   `waitEvents()`, comme avec le backend Null. Le backend Null ne dort plus quand une réponse de dialogue est prête.
+- **B5 : `MonitorHdrChanged` est envoyé avec SDL3.** Il était documenté mais seul le backend Null l'envoyait : SDL signale
+  le HDR par fenêtre. Il est maintenant déduit des fenêtres et arrive juste avant leur `WindowHdrStateChanged`, une fois
+  par changement de l'écran. `MonitorInfo::hdr` suit aussi : après une bascule, `hdrEnabled` gardait sa valeur du
+  démarrage du programme. Limite : SDL ne dit rien d'un écran qui n'a aucune de vos fenêtres ; le changement est alors
+  signalé quand une fenêtre y est créée (sous Windows, `monitorInfo()` donne l'état actuel à tout moment).
 - **A1 : une fenêtre qui se fige pendant un déplacement ou un redimensionnement est plus facile à corriger.** Windows
   empêche `pollEvents()` de rendre la main pendant ce temps ; seul `WindowSystemDesc::immediateCallback` peut dessiner.
   Nouvel exemple prêt à copier, `examples/LiveResize.cpp` ; `VulkanSurfaceBootstrap` se figeait aussi et dessine

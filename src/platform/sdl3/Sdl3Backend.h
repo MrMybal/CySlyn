@@ -153,6 +153,8 @@ public:
     /// Translates one owned SDL event into at most one OsEvent, for which the queue must have room.
     void translate(const SDL_Event& event, EventQueue& queue);
     void onFocusChanged();
+    /// SDL reports HDR per window: is what this window sees different from what was last known of its monitor?
+    bool isMonitorHdrNews(const HdrPayload& seen);
     static bool SDLCALL eventWatch(void* user, SDL_Event* event);
     const std::shared_ptr<DialogHub>& dialogHub() const noexcept { return dialogs_; } ///< Tests answer dialogs through it.
     static SDL_HitTestResult SDLCALL hitTestTrampoline(SDL_Window* window, const SDL_Point* point, void* data);
@@ -173,6 +175,7 @@ private:
     bool watchInstalled_ = false;
     std::atomic<bool> warnFrozen_{false}; ///< Development warning still to give: live resize without immediateCallback.
     std::map<std::uint32_t, std::unique_ptr<Sdl3Window>> windows_;
+    std::map<SDL_DisplayID, HdrPayload> monitorHdr_; ///< Last state delivered, or found by the first window there.
     std::map<std::uint32_t, SDL_Cursor*> cursors_;
     std::uint32_t nextCursorId_ = 1;
     std::shared_ptr<DialogHub> dialogs_ = std::make_shared<DialogHub>();
@@ -188,7 +191,10 @@ private:
     bool ownsLiveFlag_ = false;
 };
 
-/// Windows only: DXGI 1.6 luminance of the output driving `hmonitor` (nits). false if unavailable.
+/// HDR state of a window and the monitor it is on.
+HdrPayload windowHdr(SDL_Window* window) noexcept;
+
+/// Windows only: DXGI 1.6 luminance (nits) and current HDR state of the output driving `hmonitor`. false if unavailable.
 bool queryOutputLuminance(void* hmonitor, HdrCapabilities& hdr) noexcept;
 
 DisplayMode toDisplayMode(const SDL_DisplayMode& mode) noexcept;

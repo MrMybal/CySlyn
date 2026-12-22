@@ -131,7 +131,10 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
     // Displays ------------------------------------------------------------------------------------
     case SDL_EVENT_DISPLAY_ORIENTATION: pushMonitor(OsEventType::MonitorOrientationChanged); return;
     case SDL_EVENT_DISPLAY_ADDED: pushMonitor(OsEventType::MonitorAdded); return;
-    case SDL_EVENT_DISPLAY_REMOVED: pushMonitor(OsEventType::MonitorRemoved); return;
+    case SDL_EVENT_DISPLAY_REMOVED:
+        monitorHdr_.erase(ev.display.displayID);
+        pushMonitor(OsEventType::MonitorRemoved);
+        return;
     case SDL_EVENT_DISPLAY_MOVED:
     case SDL_EVENT_DISPLAY_USABLE_BOUNDS_CHANGED: pushMonitor(OsEventType::MonitorMoved); return;
     case SDL_EVENT_DISPLAY_DESKTOP_MODE_CHANGED:
@@ -193,14 +196,8 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
     case SDL_EVENT_WINDOW_DESTROYED: pushWindow(OsEventType::WindowDestroyed); return;
     case SDL_EVENT_WINDOW_HDR_STATE_CHANGED: {
         OsEvent e = base(OsEventType::WindowHdrStateChanged, ev.window.timestamp, ev.window.windowID);
-        e.hdr = {false, 1.0f, 1.0f, MonitorId{}};
-        if (SDL_Window* win = SDL_GetWindowFromID(ev.window.windowID)) {
-            const SDL_PropertiesID props = SDL_GetWindowProperties(win);
-            e.hdr.enabled = SDL_GetBooleanProperty(props, SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN, false);
-            e.hdr.sdrWhiteLevel = SDL_GetFloatProperty(props, SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT, 1.0f);
-            e.hdr.hdrHeadroom = SDL_GetFloatProperty(props, SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT, 1.0f);
-            e.hdr.monitor = MonitorId{SDL_GetDisplayForWindow(win)};
-        }
+        SDL_Window* win = SDL_GetWindowFromID(ev.window.windowID);
+        e.hdr = win ? windowHdr(win) : HdrPayload{false, 1.0f, 1.0f, MonitorId{}};
         queue.push(e);
         return;
     }
@@ -347,6 +344,17 @@ Status Sdl3Backend::pollEvents(EventQueue& queue) {
             const bool foreignUserEvent = ev.type == wakeEventType_ && ev.user.data1 != this;
             const bool mine = owns(ev.type) && !foreignUserEvent;
             full = full || (mine && !hasRoomFor(queue, textBytes(ev)));
+            if (mine && !full && ev.type == SDL_EVENT_WINDOW_HDR_STATE_CHANGED) {
+                // The only one that may give two: its monitor first, then the window, at the next poll if need be.
+                SDL_Window* win = SDL_GetWindowFromID(ev.window.windowID);
+                if (const HdrPayload seen = win ? windowHdr(win) : HdrPayload{}; isMonitorHdrNews(seen)) {
+                    monitorHdr_[seen.monitor.value] = seen;
+                    OsEvent e = base(OsEventType::MonitorHdrChanged, ev.window.timestamp);
+                    e.hdr = seen;
+                    queue.push(e);
+                    full = !hasRoomFor(queue, 0);
+                }
+            }
             if (mine && !full) {
                 translate(ev, queue);
             } else {

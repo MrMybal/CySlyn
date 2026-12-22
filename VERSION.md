@@ -29,6 +29,11 @@ library is static and `OsEvent` has a renamed field.
   asleep in `waitEvents()` saw the chosen file at the next event or at the end of the timeout. A `wakeUp()` made just
   before the wait was lost in the same way: it now ends the next `waitEvents()`, as with the Null backend. The Null
   backend no longer sleeps when a queued dialog response is ready.
+- **B5: `MonitorHdrChanged` is sent with SDL3.** It was documented but only the Null backend sent it: SDL reports HDR per
+  window. It is now deduced from the windows and comes just before their `WindowHdrStateChanged`, once per change of the
+  monitor. `MonitorInfo::hdr` follows too: after a switch, `hdrEnabled` kept its value from the start of the program.
+  Limit: SDL says nothing about a monitor that has none of your windows; the change is then reported when a window is
+  created there (on Windows, `monitorInfo()` gives the current state at any time).
 - **A1: a window that freezes while it is moved or resized is easier to fix.** Windows keeps `pollEvents()` from
   returning during that time; only `WindowSystemDesc::immediateCallback` can draw. New ready-to-copy example
   `examples/LiveResize.cpp`; `VulkanSurfaceBootstrap` froze too and now draws from the callback. Debug builds of CySlyn

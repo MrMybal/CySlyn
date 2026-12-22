@@ -34,6 +34,19 @@
 extern "C" bool SDL_SendDropFile(SDL_Window* window, const char* source, const char* file);
 extern "C" bool SDL_SendDropComplete(SDL_Window* window);
 
+// Likewise: what the video drivers call when the HDR state of a display changes (Windows: on WM_DISPLAYCHANGE), and
+// how they declare a display.
+extern "C" {
+struct SDL_VideoDisplay;
+struct SDL_HDROutputProperties {
+    float SDR_white_level;
+    float HDR_headroom;
+};
+SDL_VideoDisplay* SDL_GetVideoDisplay(SDL_DisplayID display);
+void SDL_SetDisplayHDRProperties(SDL_VideoDisplay* display, const SDL_HDROutputProperties* hdr);
+SDL_DisplayID SDL_AddBasicVideoDisplay(const SDL_DisplayMode* desktopMode);
+}
+
 using namespace cyslyn;
 
 namespace {
@@ -315,6 +328,89 @@ void dialogAnswerWakesTheWait() {
     for (const OsEvent& e : q.events()) CYSLYN_CHECK(e.type != OsEventType::FileDialogResult);
 }
 
+void setDisplayHdr(MonitorId monitor, float sdrWhite, float headroom) {
+    const SDL_HDROutputProperties hdr{sdrWhite, headroom};
+    SDL_SetDisplayHDRProperties(SDL_GetVideoDisplay(monitor.value), &hdr);
+}
+
+/// Every HDR event of the next polls, until one brings nothing.
+std::vector<OsEvent> hdrEvents(WindowSystem& ws, EventQueue& q) {
+    std::vector<OsEvent> out;
+    for (int polls = 0; polls < 1000; ++polls) {
+        q.clear();
+        CYSLYN_CHECK_STATUS(ws.pollEvents(q));
+        if (q.empty()) break;
+        for (const OsEvent& e : q.events()) {
+            if (e.type == OsEventType::MonitorHdrChanged || e.type == OsEventType::WindowHdrStateChanged) out.push_back(e);
+        }
+    }
+    q.clear();
+    return out;
+}
+
+/// B5: SDL reports HDR per window only. One MonitorHdrChanged per change of a monitor, ahead of its windows.
+void monitorHdrFollowsTheDisplay() {
+    auto ws = makeSdl3();
+    const WindowId a = makeWindow(*ws);
+    const MonitorId monitor = ws->windowState(a)->monitor;
+    makeWindow(*ws);
+    EventQueue q;
+    setDisplayHdr(monitor, 1.0f, 1.0f); // whatever the real display is set to
+    hdrEvents(*ws, q);
+    const bool simulated = ws->platform() == NativePlatform::Headless; // Windows also asks DXGI, which knows the truth
+
+    const auto expectChange = [&](EventQueue& queue, MonitorId where, bool enabled, float white, float headroom, std::size_t windows) {
+        const std::vector<OsEvent> events = hdrEvents(*ws, queue);
+        CYSLYN_CHECK_EQ(events.size(), windows + 1);
+        CYSLYN_CHECK(events[0].type == OsEventType::MonitorHdrChanged && !events[0].window.isValid() && events[0].timestampNs != 0);
+        for (const OsEvent& e : events) {
+            CYSLYN_CHECK(e.hdr.monitor == where && e.hdr.enabled == enabled);
+            CYSLYN_CHECK(e.hdr.sdrWhiteLevel == white && e.hdr.hdrHeadroom == headroom);
+        }
+        for (std::size_t i = 1; i < events.size(); ++i) CYSLYN_CHECK(events[i].type == OsEventType::WindowHdrStateChanged);
+        if (simulated) { // and whoever asks after the event gets the same answer
+            const HdrCapabilities hdr = ws->monitorInfo(where)->hdr;
+            CYSLYN_CHECK(hdr.hdrEnabled == enabled && hdr.sdrWhiteLevel == white && hdr.hdrHeadroom == headroom);
+        }
+    };
+    setDisplayHdr(monitor, 2.5f, 4.0f);
+    expectChange(q, monitor, true, 2.5f, 4.0f, 2);
+    setDisplayHdr(monitor, 2.5f, 4.0f);
+    CYSLYN_CHECK(hdrEvents(*ws, q).empty());
+    setDisplayHdr(monitor, 3.0f, 4.0f); // the SDR brightness of Windows
+    expectChange(q, monitor, true, 3.0f, 4.0f, 2);
+    EventQueue one({1, 64}); // nothing lost nor repeated when there is room for one event at a time
+    setDisplayHdr(monitor, 1.0f, 1.0f);
+    expectChange(one, monitor, false, 1.0f, 1.0f, 2);
+    setDisplayHdr(monitor, 2.5f, 4.0f); // on and off again before the poll: the monitor has not changed
+    setDisplayHdr(monitor, 1.0f, 1.0f);
+    for (const OsEvent& e : hdrEvents(*ws, q)) CYSLYN_CHECK(e.type == OsEventType::WindowHdrStateChanged && !e.hdr.enabled);
+
+    if (!simulated) return;
+    // A second display. SDL says nothing as long as it has no window; the first window there tells what happened.
+    SDL_DisplayMode mode{};
+    mode.w = 1920;
+    mode.h = 1080;
+    const MonitorId second{SDL_AddBasicVideoDisplay(&mode)};
+    CYSLYN_CHECK(second.isValid() && ws->monitors().size() == 2);
+    setDisplayHdr(second, 2.0f, 5.0f);
+    CYSLYN_CHECK(hdrEvents(*ws, q).empty());
+    WindowDesc desc;
+    desc.size = {320, 240};
+    desc.flags = WindowFlags::Hidden;
+    desc.monitor = second;
+    auto b = ws->createWindow(desc);
+    CYSLYN_CHECK_OK(b);
+    CYSLYN_CHECK(ws->windowState(*b)->monitor == second && ws->windowState(*b)->hdrEnabled);
+    expectChange(q, second, true, 2.0f, 5.0f, 1);
+    CYSLYN_CHECK(!ws->monitorInfo(monitor)->hdr.hdrEnabled);
+    CYSLYN_CHECK_OK(ws->createWindow(desc)); // nothing new for the next ones
+    CYSLYN_CHECK(hdrEvents(*ws, q).empty());
+    setDisplayHdr(second, 1.0f, 1.0f);
+    CYSLYN_CHECK_OK(ws->createWindow(desc)); // created before the poll: it must not hide the change
+    expectChange(q, second, false, 1.0f, 1.0f, 3);
+}
+
 struct LogCapture {
     LogCapture() {
         SDL_GetLogOutputFunction(&previous, &previousUser);
@@ -403,6 +499,7 @@ void sdl3EventsRegression() {
     manySelectedFiles();
     childrenGoWithTheirParent();
     dialogAnswerWakesTheWait();
+    monitorHdrFollowsTheDisplay();
     frozenWindowWarning();
     liveMoveReachesTheCallback();
 }

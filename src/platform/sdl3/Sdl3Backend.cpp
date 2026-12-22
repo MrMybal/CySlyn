@@ -265,19 +265,31 @@ MonitorInfo Sdl3Backend::describeMonitor(SDL_DisplayID display) const {
     info.naturalOrientation = static_cast<Orientation>(SDL_GetNaturalDisplayOrientation(display));
 
     const SDL_PropertiesID props = SDL_GetDisplayProperties(display);
-    info.hdr.hdrEnabled = SDL_GetBooleanProperty(props, SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN, false);
-    // SDL3 publishes SDR white / headroom per window: use one of our windows on this display when available.
+    // SDL3 publishes SDR white / headroom per window, and does not update the property of the display: what our windows
+    // reported comes first, the same as MonitorHdrChanged. Failing that, one of our windows on this display.
     bool fromWindow = false;
-    for (const auto& [id, w] : windows_) {
-        if (SDL_GetDisplayForWindow(w->window) != display) continue;
-        const SDL_PropertiesID wp = SDL_GetWindowProperties(w->window);
-        info.hdr.sdrWhiteLevel = SDL_GetFloatProperty(wp, SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT, 1.0f);
-        info.hdr.hdrHeadroom = SDL_GetFloatProperty(wp, SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT, 1.0f);
+    if (const auto known = monitorHdr_.find(display); known != monitorHdr_.end()) {
+        info.hdr.hdrEnabled = known->second.enabled;
+        info.hdr.sdrWhiteLevel = known->second.sdrWhiteLevel;
+        info.hdr.hdrHeadroom = known->second.hdrHeadroom;
         fromWindow = true;
-        break;
+    } else {
+        info.hdr.hdrEnabled = SDL_GetBooleanProperty(props, SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN, false);
+        for (const auto& [id, w] : windows_) {
+            const HdrPayload seen = windowHdr(w->window);
+            if (seen.monitor.value != display) continue;
+            info.hdr.sdrWhiteLevel = seen.sdrWhiteLevel;
+            info.hdr.hdrHeadroom = seen.hdrHeadroom;
+            fromWindow = true;
+            break;
+        }
     }
+    const bool reported = info.hdr.hdrEnabled;
     void* hmonitor = SDL_GetPointerProperty(props, SDL_PROP_DISPLAY_WINDOWS_HMONITOR_POINTER, nullptr);
-    if (hmonitor) queryOutputLuminance(hmonitor, info.hdr);
+    if (hmonitor && queryOutputLuminance(hmonitor, info.hdr) && info.hdr.hdrEnabled != reported) {
+        info.hdr.sdrWhiteLevel = info.hdr.hdrHeadroom = 1.0f; // switched since: these levels are of the other state
+        fromWindow = false;
+    }
     if (info.hdr.hdrEnabled && !fromWindow && info.hdr.maxLuminanceNits > 0.0f) {
         info.hdr.hdrHeadroom = std::max(1.0f, info.hdr.maxLuminanceNits / info.hdr.sdrWhiteNits());
     }
@@ -398,6 +410,13 @@ Result<WindowId> Sdl3Backend::createWindow(const WindowDesc& desc) {
     Sdl3Window& w = *record;
     windows_.emplace(w.id.value, std::move(record));
 
+    if (isMonitorHdrNews(windowHdr(window))) {
+        // Switched while it had no window of ours, so SDL told nobody. This window does, at the next poll.
+        SDL_Event e{};
+        e.type = SDL_EVENT_WINDOW_HDR_STATE_CHANGED;
+        e.window.windowID = w.id.value;
+        SDL_PushEvent(&e);
+    }
     if (parent) SDL_SetWindowParent(window, parent);
     if (!desc.minSize.isEmpty()) SDL_SetWindowMinimumSize(window, static_cast<int>(desc.minSize.width), static_cast<int>(desc.minSize.height));
     if (!desc.maxSize.isEmpty()) SDL_SetWindowMaximumSize(window, static_cast<int>(desc.maxSize.width), static_cast<int>(desc.maxSize.height));
@@ -482,10 +501,10 @@ Result<WindowState> Sdl3Backend::windowState(WindowId window) const {
     s.resizable = (flags & SDL_WINDOW_RESIZABLE) != 0;
     s.customChrome = w->chromeEnabled;
     s.textInputActive = SDL_TextInputActive(win);
-    const SDL_PropertiesID props = SDL_GetWindowProperties(win);
-    s.hdrEnabled = SDL_GetBooleanProperty(props, SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN, false);
-    s.sdrWhiteLevel = SDL_GetFloatProperty(props, SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT, 1.0f);
-    s.hdrHeadroom = SDL_GetFloatProperty(props, SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT, 1.0f);
+    const HdrPayload hdr = windowHdr(win);
+    s.hdrEnabled = hdr.enabled;
+    s.sdrWhiteLevel = hdr.sdrWhiteLevel;
+    s.hdrHeadroom = hdr.hdrHeadroom;
     return s;
 }
 

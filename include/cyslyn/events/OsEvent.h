@@ -36,7 +36,8 @@ enum class OsEventType : std::uint16_t {
     MonitorOrientationChanged,
     MonitorModeChanged,         ///< Desktop or current mode changed (resolution / refresh rate).
     MonitorContentScaleChanged,
-    MonitorHdrChanged,          ///< payload: hdr (monitor-level HDR toggle)
+    MonitorHdrChanged,          ///< payload: hdr. HDR switched, or its SDR white / headroom changed. With SDL3, known
+                                ///< through your windows: a monitor without any reports it once it gets a new one.
 
     // Windows (event.window is set, payload in event.windowData) -------------------------------------------------------------
     WindowShown = 128,
