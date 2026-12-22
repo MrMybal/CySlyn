@@ -127,8 +127,17 @@ void SDLCALL dialogCallback(void* userdata, const char* const* filelist, int fil
     } else {
         for (const char* const* it = filelist; *it; ++it) done.paths.emplace_back(*it);
     }
-    std::lock_guard lock(request->hub->mutex);
-    request->hub->completed.push_back(std::move(done));
+    DialogHub& hub = *request->hub;
+    std::lock_guard lock(hub.mutex); // also keeps the backend, and SDL's queue, alive until the event is in
+    hub.completed.push_back(std::move(done));
+    if (hub.wakeEventType == 0) return;
+    SDL_Event wake{};
+    wake.type = hub.wakeEventType;
+    wake.user.timestamp = SDL_GetTicksNS();
+    wake.user.data1 = hub.wakeTarget;
+    // Not SDL_PushEvent(): it takes the lock SDL holds while it runs the event watches, from which the main thread may
+    // open a dialog and come here.
+    SDL_PeepEvents(&wake, 1, SDL_ADDEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
 }
 
 Status sdlError(StatusCode code) noexcept {
@@ -191,6 +200,11 @@ Status Sdl3Backend::initialize() {
         SDL_EnableScreenSaver();
     }
     wakeEventType_ = SDL_RegisterEvents(1);
+    {
+        std::lock_guard lock(dialogs_->mutex);
+        dialogs_->wakeEventType = wakeEventType_;
+        dialogs_->wakeTarget = this;
+    }
     warnFrozen_ = !desc_.immediateCallback && developmentWarnings();
     if (desc_.immediateCallback || warnFrozen_) watchInstalled_ = SDL_AddEventWatch(&Sdl3Backend::eventWatch, this);
     scratch_.resize(256);
@@ -201,6 +215,10 @@ Status Sdl3Backend::initialize() {
 Sdl3Backend::~Sdl3Backend() {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.destroy");
     if (initialized_) {
+        {
+            std::lock_guard lock(dialogs_->mutex); // a dialog answered from now on has nobody to wake
+            dialogs_->wakeEventType = 0;
+        }
         while (!windows_.empty()) destroyTree(windows_.begin()->second->id);
         for (auto& [id, cursor] : cursors_) SDL_DestroyCursor(cursor);
         cursors_.clear();

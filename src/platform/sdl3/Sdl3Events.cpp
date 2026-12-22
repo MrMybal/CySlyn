@@ -108,6 +108,10 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
         queue.push(e);
     };
 
+    if (t == wakeEventType_) {
+        wakeSeen_ = true;
+        return;
+    }
     switch (t) {
     // Application ---------------------------------------------------------------------------------
     case SDL_EVENT_QUIT: pushApp(OsEventType::QuitRequested); return;
@@ -316,7 +320,7 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
         return;
     }
     default:
-        return; // owned but intentionally not forwarded (pen, IME candidates, wake-up, sentinel, metal resize...)
+        return; // owned but intentionally not forwarded (pen, IME candidates, sentinel, metal resize...)
     }
 }
 
@@ -369,13 +373,17 @@ Status Sdl3Backend::waitEvents(EventQueue& queue, std::uint32_t timeoutMs) {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitEvents");
     const std::size_t before = queue.size();
     Status s = pollEvents(queue);
-    if (!s || queue.size() != before || timeoutMs == 0 || leftEvents_) return s;
-    // Peek-wait (event pointer null): returns on the first queued event, ours or another client's.
-    {
-        CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitForEvent");
-        SDL_WaitEventTimeout(nullptr, timeoutMs > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<Sint32>(timeoutMs));
+    if (s && queue.size() == before && timeoutMs != 0 && !leftEvents_) {
+        // Peek-wait (event pointer null): returns on the first queued event, ours or another client's. Not when the poll
+        // has just taken a wake-up out of SDL's queue: nothing would end the wait any more.
+        if (!wakeSeen_) {
+            CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitForEvent");
+            SDL_WaitEventTimeout(nullptr, timeoutMs > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<Sint32>(timeoutMs));
+        }
+        s = pollEvents(queue);
     }
-    return pollEvents(queue);
+    wakeSeen_ = false; // answered: the caller has control again
+    return s;
 }
 
 void Sdl3Backend::wakeUp() noexcept {
@@ -383,7 +391,7 @@ void Sdl3Backend::wakeUp() noexcept {
     SDL_Event ev{};
     ev.type = wakeEventType_;
     ev.user.data1 = this; // tag: an unrelated client pushing the same raw type is left alone
-    SDL_PushEvent(&ev);   // thread-safe; owned (and discarded) by translate()
+    SDL_PushEvent(&ev);   // thread-safe; translate() turns it into wakeSeen_
 }
 
 } // namespace cyslyn::detail::sdl3

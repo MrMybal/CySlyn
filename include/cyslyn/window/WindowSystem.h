@@ -73,9 +73,10 @@ public:
     // --- Events ----------------------------------------------------------------------------------
     /// Appends every pending OS event to `queue` (does not clear it). Never blocks.
     Status pollEvents(EventQueue& queue);
-    /// Blocks until at least one event arrives, wakeUp() is called or `timeoutMs` elapses (0 = poll).
+    /// Blocks until at least one event arrives (the answer of a file dialog is one), wakeUp() is called or `timeoutMs`
+    /// elapses (0 = poll).
     Status waitEvents(EventQueue& queue, std::uint32_t timeoutMs);
-    /// Thread-safe: makes a concurrent waitEvents() return.
+    /// Thread-safe: makes a concurrent waitEvents() return, or the next one if none is waiting.
     void wakeUp() noexcept;
 
     // --- Monitors --------------------------------------------------------------------------------

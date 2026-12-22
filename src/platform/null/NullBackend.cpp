@@ -136,6 +136,7 @@ public:
 
     Status waitEvents(EventQueue& queue, std::uint32_t timeoutMs) override {
         CYSLYN_TRACE_SCOPE("CySlyn.Null.waitEvents");
+        flushDialogs();
         if (pending_.empty() && timeoutMs > 0) {
             std::unique_lock lock(wakeMutex_);
             wakeCv_.wait_for(lock, std::chrono::milliseconds(timeoutMs), [this] { return wakeRequested_.load(); });

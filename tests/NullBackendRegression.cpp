@@ -727,6 +727,15 @@ void lifecycleSystemAndQueue() {
     CYSLYN_CHECK_STATUS(ws->waitEvents(q, 10000));
     waker.join();
     CYSLYN_CHECK(std::chrono::steady_clock::now() - t1 < std::chrono::seconds(5));
+    // B4: a dialog that has its answer is something to deliver, not something to sleep on.
+    auto request = showFileDialog(*ws, {});
+    CYSLYN_CHECK_OK(request);
+    h.queueFileDialogResponse({"a.png"}, 0);
+    q.clear();
+    const auto t2 = std::chrono::steady_clock::now();
+    CYSLYN_CHECK_STATUS(ws->waitEvents(q, 6000));
+    CYSLYN_CHECK(std::chrono::steady_clock::now() - t2 < std::chrono::seconds(3));
+    CYSLYN_CHECK(q.size() == 2 && q.events()[0].dialog.requestId == *request && q.text(q.events()[1].dialog.path) == "a.png");
 
     auto handle = ws->nativeHandle(*win);
     CYSLYN_CHECK(handle.isOk() && handle->platform == NativePlatform::Headless && handle->hwnd == nullptr);

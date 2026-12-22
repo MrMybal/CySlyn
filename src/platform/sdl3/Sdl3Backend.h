@@ -46,6 +46,8 @@ struct DialogHub {
     };
     std::mutex mutex;
     std::vector<Completed> completed;
+    Uint32 wakeEventType = 0;    ///< Ends waitEvents(). 0: no backend, or not any more.
+    void* wakeTarget = nullptr;  ///< The backend that waits.
 };
 
 /// What SDL gives back to dialogCallback(), which deletes it. The filters point into its own strings.
@@ -181,6 +183,7 @@ private:
     std::vector<SDL_Event> scratch_;  ///< Preallocated pump buffer (no per-frame allocation).
     std::vector<SDL_Event> kept_;     ///< Put back in order: events of other SDL clients (CyPylor gamepads...) and overflow.
     Uint32 wakeEventType_ = 0;
+    bool wakeSeen_ = false;   ///< A wake-up came and no waitEvents() has returned since.
     bool leftEvents_ = false; ///< The last poll left events in SDL's queue: waiting would return at once.
     bool ownsLiveFlag_ = false;
 };

@@ -25,6 +25,10 @@ library is static and `OsEvent` has a renamed field.
   destroyed its children, but CySlyn still listed them in `windows()`, visible and with a size of 0; elsewhere, and with
   the Null backend, they stayed open. `destroyWindow(parent)` now destroys the whole family on every backend and driver,
   children first, with one `WindowDestroyed` each. Destroying a child after its parent returns `NotFound`.
+- **B4: the answer of a file dialog ends `waitEvents()`.** With SDL3 it comes from another thread and woke nobody: a tool
+  asleep in `waitEvents()` saw the chosen file at the next event or at the end of the timeout. A `wakeUp()` made just
+  before the wait was lost in the same way: it now ends the next `waitEvents()`, as with the Null backend. The Null
+  backend no longer sleeps when a queued dialog response is ready.
 - **A1: a window that freezes while it is moved or resized is easier to fix.** Windows keeps `pollEvents()` from
   returning during that time; only `WindowSystemDesc::immediateCallback` can draw. New ready-to-copy example
   `examples/LiveResize.cpp`; `VulkanSurfaceBootstrap` froze too and now draws from the callback. Debug builds of CySlyn

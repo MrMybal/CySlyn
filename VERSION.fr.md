@@ -27,6 +27,10 @@ applications : la bibliothèque est statique et un champ d'`OsEvent` change de n
   ailleurs, et avec le backend Null, ils restaient ouverts. `destroyWindow(parent)` détruit maintenant toute la famille
   sur tous les backends et pilotes, les enfants d'abord, avec un `WindowDestroyed` chacun. Détruire un enfant après son
   parent renvoie `NotFound`.
+- **B4 : la réponse d'un dialogue de fichiers met fin à `waitEvents()`.** Avec SDL3 elle arrive d'un autre thread et ne
+  réveillait personne : un outil endormi dans `waitEvents()` voyait le fichier choisi au prochain événement ou à la fin du
+  délai. Un `wakeUp()` fait juste avant l'attente se perdait de la même façon : il met maintenant fin au prochain
+  `waitEvents()`, comme avec le backend Null. Le backend Null ne dort plus quand une réponse de dialogue est prête.
 - **A1 : une fenêtre qui se fige pendant un déplacement ou un redimensionnement est plus facile à corriger.** Windows
   empêche `pollEvents()` de rendre la main pendant ce temps ; seul `WindowSystemDesc::immediateCallback` peut dessiner.
   Nouvel exemple prêt à copier, `examples/LiveResize.cpp` ; `VulkanSurfaceBootstrap` se figeait aussi et dessine

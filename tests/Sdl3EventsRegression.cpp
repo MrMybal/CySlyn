@@ -259,6 +259,62 @@ void childrenGoWithTheirParent() {
     makeWindow(*ws, other); // and the end of the WindowSystem closes a family without help
 }
 
+/// Runs waitEvents() with a long timeout and says whether it came back well before the end.
+bool returnsEarly(WindowSystem& ws, EventQueue& q) {
+    q.clear();
+    const auto start = std::chrono::steady_clock::now();
+    CYSLYN_CHECK_STATUS(ws.waitEvents(q, 6000));
+    return std::chrono::steady_clock::now() - start < std::chrono::seconds(3);
+}
+
+/// B4: the answer of a dialog comes from another thread and must end waitEvents(). So must a wakeUp() made just before.
+void dialogAnswerWakesTheWait() {
+    auto ws = makeSdl3();
+    makeWindow(*ws);
+    EventQueue q;
+    drain(*ws, q);
+    const std::vector<std::string> paths = texturePaths(3);
+    std::thread dialog([&] {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        answerDialog(*ws, 7, paths);
+    });
+    std::vector<std::string> received;
+    bool early = true;
+    for (int waits = 0; early && received.empty() && waits < 20; ++waits) { // a real desktop has other events
+        early = returnsEarly(*ws, q);
+        for (const OsEvent& e : q.events()) {
+            if (e.type == OsEventType::FileDialogPath && e.dialog.requestId == 7) received.emplace_back(q.text(e.dialog.path));
+        }
+    }
+    dialog.join();
+    CYSLYN_CHECK(early);
+    CYSLYN_CHECK(received == paths);
+
+    // The wake-up is there before the wait starts: it must not be taken for "nothing to do".
+    drain(*ws, q);
+    ws->wakeUp();
+    CYSLYN_CHECK(returnsEarly(*ws, q));
+    ws->wakeUp();
+    CYSLYN_CHECK_STATUS(ws->pollEvents(q)); // nor lost when a poll comes first, as with the Null backend
+    CYSLYN_CHECK(returnsEarly(*ws, q));
+    if (ws->platform() == NativePlatform::Headless) { // and it ends one wait, not two
+        q.clear();
+        const auto start = std::chrono::steady_clock::now();
+        CYSLYN_CHECK_STATUS(ws->waitEvents(q, 60));
+        CYSLYN_CHECK(q.empty() && std::chrono::steady_clock::now() - start >= std::chrono::milliseconds(40));
+    }
+
+    // The user may answer once the WindowSystem is gone: nothing to wake, nothing for the next one.
+    const auto hub = static_cast<detail::sdl3::Sdl3Backend&>(detail::WindowSystemAccess::backend(*ws)).dialogHub();
+    ws.reset();
+    const char* const late[] = {"late.png", nullptr};
+    detail::sdl3::dialogCallback(new detail::sdl3::DialogRequest{hub, 8}, late, 0);
+    ws = makeSdl3();
+    q.clear();
+    CYSLYN_CHECK_STATUS(ws->pollEvents(q));
+    for (const OsEvent& e : q.events()) CYSLYN_CHECK(e.type != OsEventType::FileDialogResult);
+}
+
 struct LogCapture {
     LogCapture() {
         SDL_GetLogOutputFunction(&previous, &previousUser);
@@ -346,6 +402,7 @@ void sdl3EventsRegression() {
     overflowKeepsEveryOrder();
     manySelectedFiles();
     childrenGoWithTheirParent();
+    dialogAnswerWakesTheWait();
     frozenWindowWarning();
     liveMoveReachesTheCallback();
 }
