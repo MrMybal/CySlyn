@@ -9,10 +9,22 @@
 
 #include <SDL3/SDL.h>
 
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN // rpcndr.h defines "small"
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 // Internal to SDL, exported by the static library: what every video driver calls for a dropped file. Unlike
@@ -164,9 +176,91 @@ void overflowKeepsEveryOrder() {
     SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 }
 
+struct LogCapture {
+    LogCapture() {
+        SDL_GetLogOutputFunction(&previous, &previousUser);
+        SDL_SetLogOutputFunction(&LogCapture::write, this);
+    }
+    ~LogCapture() { SDL_SetLogOutputFunction(previous, previousUser); }
+    static void SDLCALL write(void* user, int, SDL_LogPriority priority, const char* message) {
+        if (priority == SDL_LOG_PRIORITY_WARN) static_cast<LogCapture*>(user)->warnings.emplace_back(message);
+    }
+    std::vector<std::string> warnings;
+    SDL_LogOutputFunction previous = nullptr;
+    void* previousUser = nullptr;
+};
+
+void countLiveFrames(const OsEvent& e, void* user) {
+    if (e.type == OsEventType::WindowExposed && e.windowData.x == 1) ++*static_cast<int*>(user);
+}
+
+/// A1: during a live move/resize the window freezes unless the host draws from the immediate callback. Development
+/// builds say so, once, when it happens; never when the callback is there.
+void frozenWindowWarning() {
+    struct Case {
+        const char* setting;
+        bool callback;
+        std::size_t warnings;
+    };
+#ifdef NDEBUG
+    const Case byDefault{nullptr, false, 0};
+#else
+    const Case byDefault{nullptr, false, 1};
+#endif
+    for (const Case& c : {byDefault, Case{"1", false, 1}, Case{"1", true, 0}, Case{"0", false, 0}}) {
+        SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "CYSLYN_DEV_WARNINGS");
+        if (c.setting) CYSLYN_CHECK(SDL_SetEnvironmentVariable(SDL_GetEnvironment(), "CYSLYN_DEV_WARNINGS", c.setting, true));
+        LogCapture log;
+        int frames = 0;
+        WindowSystemDesc desc;
+        if (c.callback) {
+            desc.immediateCallback = &countLiveFrames;
+            desc.immediateUser = &frames;
+        }
+        auto ws = makeSdl3(desc);
+        const WindowId window = makeWindow(*ws);
+        SDL_Event exposed{};
+        exposed.type = SDL_EVENT_WINDOW_EXPOSED;
+        exposed.window.windowID = window.value;
+        CYSLYN_CHECK(SDL_PushEvent(&exposed)); // an ordinary redraw request
+        CYSLYN_CHECK(log.warnings.empty());
+        exposed.window.data1 = 1; // sent by SDL from the modal loop of the OS
+        CYSLYN_CHECK(SDL_PushEvent(&exposed) && SDL_PushEvent(&exposed));
+        CYSLYN_CHECK_EQ(log.warnings.size(), c.warnings);
+        CYSLYN_CHECK(c.warnings == 0 || log.warnings[0].find("immediateCallback") != std::string::npos);
+        CYSLYN_CHECK_EQ(frames, c.callback ? 2 : 0);
+    }
+    SDL_UnsetEnvironmentVariable(SDL_GetEnvironment(), "CYSLYN_DEV_WARNINGS");
+}
+
+/// A1, on a real Windows desktop only: the messages Windows sends around a title bar drag do reach the callback.
+void liveMoveReachesTheCallback() {
+#if defined(_WIN32)
+    int frames = 0;
+    WindowSystemDesc desc;
+    desc.immediateCallback = &countLiveFrames;
+    desc.immediateUser = &frames;
+    auto ws = makeSdl3(desc);
+    if (ws->platform() != NativePlatform::Win32) return;
+    const HWND hwnd = static_cast<HWND>(ws->nativeHandle(makeWindow(*ws))->hwnd);
+    EventQueue q;
+    drain(*ws, q);
+    CYSLYN_CHECK_EQ(frames, 0);
+    SendMessageW(hwnd, WM_ENTERSIZEMOVE, 0, 0);
+    for (int i = 0; i < 100 && frames < 3; ++i) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        drain(*ws, q);
+    }
+    SendMessageW(hwnd, WM_EXITSIZEMOVE, 0, 0);
+    CYSLYN_CHECK(frames >= 3);
+#endif
+}
+
 } // namespace
 
 void sdl3EventsRegression() {
     manyDroppedFiles();
     overflowKeepsEveryOrder();
+    frozenWindowWarning();
+    liveMoveReachesTheCallback();
 }

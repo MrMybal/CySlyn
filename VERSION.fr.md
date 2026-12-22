@@ -18,6 +18,12 @@ applications : la bibliothèque est statique et un champ d'`OsEvent` change de n
     la zone, ou un `pushWithText()` direct sans place.
   - Quand une file se remplit, les événements laissés aux autres clients de SDL (CyPylor) gardent aussi leur ordre ; ils
     étaient remis derrière des événements plus récents.
+- **A1 : une fenêtre qui se fige pendant un déplacement ou un redimensionnement est plus facile à corriger.** Windows
+  empêche `pollEvents()` de rendre la main pendant ce temps ; seul `WindowSystemDesc::immediateCallback` peut dessiner.
+  Nouvel exemple prêt à copier, `examples/LiveResize.cpp` ; `VulkanSurfaceBootstrap` se figeait aussi et dessine
+  maintenant depuis le callback. Les builds Debug de CySlyn donnent un avertissement dans le journal SDL quand cela arrive
+  sans callback ; la variable d'environnement `CYSLYN_DEV_WARNINGS` (`1` ou `0`) décide pour tout build. Rien ne change
+  pour un hôte qui a son callback.
 
 ## 0.1.1 (2026-12-04)
 

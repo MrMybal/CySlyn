@@ -17,6 +17,11 @@ library is static and `OsEvent` has a renamed field.
     `pushWithText()` without room.
   - When a queue fills up, the events left to other SDL clients (CyPylor) also keep their order; they were put back
     behind newer ones.
+- **A1: a window that freezes while it is moved or resized is easier to fix.** Windows keeps `pollEvents()` from
+  returning during that time; only `WindowSystemDesc::immediateCallback` can draw. New ready-to-copy example
+  `examples/LiveResize.cpp`; `VulkanSurfaceBootstrap` froze too and now draws from the callback. Debug builds of CySlyn
+  give one warning in the SDL log when it happens without a callback; the environment variable `CYSLYN_DEV_WARNINGS`
+  (`1` or `0`) decides for any build. Nothing changes for a host that has its callback.
 
 ## 0.1.1 (2026-12-04)
 

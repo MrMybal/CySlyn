@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -150,6 +151,7 @@ private:
     NativePlatform platform_ = NativePlatform::None;
     bool initialized_ = false;
     bool watchInstalled_ = false;
+    std::atomic<bool> warnFrozen_{false}; ///< Development warning still to give: live resize without immediateCallback.
     std::map<std::uint32_t, std::unique_ptr<Sdl3Window>> windows_;
     std::map<std::uint32_t, SDL_Cursor*> cursors_;
     std::uint32_t nextCursorId_ = 1;

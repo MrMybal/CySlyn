@@ -37,6 +37,8 @@ enum class BackendKind : std::uint8_t {
 /// Used for events that cannot wait for the next pollEvents(): Android/iOS lifecycle (AppWillEnterBackground,
 /// AppTerminating, AppLowMemory...) and WindowExposed during a Win32/macOS live resize, so the renderer can
 /// draw while the OS modal loop owns the thread. May run on a non-main thread on some platforms.
+/// Without it a window freezes on Windows while the user moves or resizes it: see examples/LiveResize.cpp. Debug builds
+/// of CySlyn say so in the log the first time it happens (environment CYSLYN_DEV_WARNINGS=1 or 0 for any build).
 using ImmediateEventCallback = void (*)(const OsEvent& event, void* user);
 
 struct WindowSystemDesc {
@@ -44,7 +46,7 @@ struct WindowSystemDesc {
     std::string appName = "CySlyn Application";
     std::string appId{};             ///< Reverse-DNS id (Wayland app_id, taskbar grouping). Optional.
     std::string videoDriver{};       ///< SDL3 driver hint: "" (auto), "windows", "x11", "wayland", "cocoa", "dummy", "offscreen".
-    ImmediateEventCallback immediateCallback = nullptr;
+    ImmediateEventCallback immediateCallback = nullptr; ///< Needed to keep drawing during a live move/resize.
     void* immediateUser = nullptr;
     bool keepScreenAwake = true;   ///< Inhibit screen saver / display sleep while the system is alive.
     bool quitOnLastWindowClose = true; ///< Emit QuitRequested when the last window gets a close request.

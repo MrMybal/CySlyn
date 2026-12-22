@@ -103,6 +103,16 @@ Handle fromSurfaceHandle(VulkanSurfaceHandle surface) noexcept {
     }
 }
 
+/// On in a build of CySlyn without NDEBUG; CYSLYN_DEV_WARNINGS=1 or 0 decides for any build.
+bool developmentWarnings() noexcept {
+    if (const char* forced = SDL_getenv("CYSLYN_DEV_WARNINGS"); forced && *forced) return std::strcmp(forced, "0") != 0;
+#ifdef NDEBUG
+    return false;
+#else
+    return true;
+#endif
+}
+
 void SDLCALL dialogCallback(void* userdata, const char* const* filelist, int filter);
 
 struct DialogRequest {
@@ -191,7 +201,8 @@ Status Sdl3Backend::initialize() {
         SDL_EnableScreenSaver();
     }
     wakeEventType_ = SDL_RegisterEvents(1);
-    if (desc_.immediateCallback) watchInstalled_ = SDL_AddEventWatch(&Sdl3Backend::eventWatch, this);
+    warnFrozen_ = !desc_.immediateCallback && developmentWarnings();
+    if (desc_.immediateCallback || warnFrozen_) watchInstalled_ = SDL_AddEventWatch(&Sdl3Backend::eventWatch, this);
     scratch_.resize(256);
     kept_.reserve(256);
     return Status::ok();

@@ -156,11 +156,36 @@ void drawFrame(Vk& vk, float t) {
     vk.vkQueuePresentKHR(vk.queue, &present);
 }
 
+/// What the main loop and the immediate callback share to draw a frame.
+struct App {
+    WindowSystem* ws = nullptr; ///< Set when everything below is ready to draw.
+    WindowId window{};
+    Vk vk;
+    bool haveSwapchain = false;
+    bool paused = false;
+    int frame = 0;
+};
+
+/// Live move/resize on Windows and macOS: pollEvents() does not return, the frame is drawn from here (LiveResize.cpp).
+void onImmediate(const OsEvent& e, void* user) {
+    App& app = *static_cast<App*>(user);
+    if (e.type != OsEventType::WindowExposed || !app.ws || !(e.window == app.window) || app.paused || !app.vk.surface) return;
+    const Extent2D fb = vulkanDrawableSize(*app.ws, app.window).valueOr(Extent2D{});
+    if (!app.haveSwapchain || fb.width != app.vk.extent.width || fb.height != app.vk.extent.height) {
+        app.haveSwapchain = createSwapchain(*app.ws, app.window, app.vk); // its WindowPixelSizeChanged comes after the drag
+    }
+    if (app.haveSwapchain) drawFrame(app.vk, static_cast<float>(app.frame++) * 0.05f);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     const example::Args args = example::parse(argc, argv);
-    auto created = WindowSystem::create(example::systemDesc(args, "CySlyn VulkanSurfaceBootstrap"));
+    App state; // outlives the WindowSystem, which holds its address
+    WindowSystemDesc system = example::systemDesc(args, "CySlyn VulkanSurfaceBootstrap");
+    system.immediateCallback = &onImmediate;
+    system.immediateUser = &state;
+    auto created = WindowSystem::create(system);
     if (!created) {
         std::printf("WindowSystem::create failed: %s\n", created.status().message());
         return 1;
@@ -177,7 +202,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     auto extensions = requiredVulkanInstanceExtensions(ws);                       // 2. instance extensions
-    Vk vk;
+    Vk& vk = state.vk;
     vk.gipa = reinterpret_cast<PFN_vkGetInstanceProcAddr>(vulkanGetInstanceProcAddr(ws)); // 3. loader entry point
     if (!extensions || !vk.gipa) {
         std::printf("Vulkan unavailable: %s\n", extensions ? "no vkGetInstanceProcAddr" : extensions.status().message());
@@ -270,11 +295,14 @@ int main(int argc, char** argv) {
     fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
     vk.vkCreateFence(vk.device, &fenceInfo, nullptr, &vk.fence);
-    bool haveSwapchain = createSwapchain(ws, *window, vk);
+    bool& haveSwapchain = state.haveSwapchain;
+    bool& paused = state.paused;
+    haveSwapchain = createSwapchain(ws, *window, vk);
+    state.window = *window;
+    state.ws = &ws;
 
     EventQueue queue;
     bool running = true;
-    bool paused = false;
     for (int frame = 0; running && (args.frames == 0 || frame < args.frames); ++frame) {
         queue.clear();
         ws.pollEvents(queue);
@@ -299,8 +327,9 @@ int main(int argc, char** argv) {
             default: break;
             }
         }
-        if (haveSwapchain && !paused) drawFrame(vk, static_cast<float>(frame) * 0.05f);
+        if (haveSwapchain && !paused) drawFrame(vk, static_cast<float>(state.frame++) * 0.05f);
     }
+    state.ws = nullptr; // nothing left to draw with
 
     destroySwapchain(vk);
     vk.vkDestroyFence(vk.device, vk.fence, nullptr);

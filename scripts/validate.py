@@ -135,7 +135,8 @@ def main():
         outputs = {}
         for args in (['cyslyn_example_MultiWindowAndFullscreen', '--headless', '--frames', '8'],
                      ['cyslyn_example_MonitorHdrInspector', '--headless'],
-                     ['cyslyn_example_MultiWindowAndFullscreen', '--driver', 'offscreen', '--frames', '8']):
+                     ['cyslyn_example_MultiWindowAndFullscreen', '--driver', 'offscreen', '--frames', '8'],
+                     ['cyslyn_example_LiveResize', '--driver', 'offscreen', '--frames', '8']):
             out = sh([str(b / exe(args[0]))] + args[1:], capture=True)
             outputs[' '.join(args)] = out.splitlines()[-2:]
         return {'runs': outputs}

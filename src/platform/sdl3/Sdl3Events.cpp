@@ -66,9 +66,15 @@ bool translateImmediate(const SDL_Event& ev, OsEvent& out) noexcept {
 bool SDLCALL Sdl3Backend::eventWatch(void* user, SDL_Event* event) {
     auto* self = static_cast<Sdl3Backend*>(user);
     OsEvent out;
-    if (event && self->desc_.immediateCallback && translateImmediate(*event, out)) {
+    if (!event || !translateImmediate(*event, out)) return true;
+    if (self->desc_.immediateCallback) {
         CYSLYN_TRACE_SCOPE("CySlyn.SDL3.immediateCallback");
         self->desc_.immediateCallback(out, self->desc_.immediateUser);
+    } else if (out.type == OsEventType::WindowExposed && self->warnFrozen_.exchange(false)) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+                    "CySlyn: the window freezes while it is moved or resized, because the OS keeps pollEvents() from "
+                    "returning. Set WindowSystemDesc::immediateCallback and draw a frame on WindowExposed "
+                    "(examples/LiveResize.cpp). CYSLYN_DEV_WARNINGS=0 hides this message.");
     }
     return true; // never filter: the event is still queued for pollEvents()
 }
