@@ -17,6 +17,10 @@ library is static and `OsEvent` has a renamed field.
     `pushWithText()` without room.
   - When a queue fills up, the events left to other SDL clients (CyPylor) also keep their order; they were put back
     behind newer ones.
+- **B2: no path of a file dialog is lost any more (behavior change).** With SDL3, what did not fit in the queue was
+  dropped (more than 4096 files) or cut (more than 64 KiB of paths), while `dialog.count` announced everything. The rest
+  of the answer now waits for the next `pollEvents()`, ahead of newer events. Wait for `count` paths instead of expecting
+  them all from one poll.
 - **A1: a window that freezes while it is moved or resized is easier to fix.** Windows keeps `pollEvents()` from
   returning during that time; only `WindowSystemDesc::immediateCallback` can draw. New ready-to-copy example
   `examples/LiveResize.cpp`; `VulkanSurfaceBootstrap` froze too and now draws from the callback. Debug builds of CySlyn

@@ -7,6 +7,8 @@
 
 #include <cyslyn/CySlyn.h>
 
+#include "../src/platform/sdl3/Sdl3Backend.h" // private: answers a file dialog without showing one
+
 #include <SDL3/SDL.h>
 
 #if defined(_WIN32)
@@ -176,6 +178,57 @@ void overflowKeepsEveryOrder() {
     SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 }
 
+/// Answers a file dialog as SDL does, from any thread, without any native window.
+void answerDialog(WindowSystem& ws, std::uint64_t requestId, const std::vector<std::string>& paths) {
+    auto& backend = static_cast<detail::sdl3::Sdl3Backend&>(detail::WindowSystemAccess::backend(ws));
+    std::vector<const char*> list;
+    for (const std::string& path : paths) list.push_back(path.c_str());
+    list.push_back(nullptr);
+    detail::sdl3::dialogCallback(new detail::sdl3::DialogRequest{backend.dialogHub(), requestId}, list.data(), 0);
+}
+
+/// B2: more selected files than the queue holds, in events and in text. The rest of the answer waits, ahead of newer
+/// events, so that the paths always follow their FileDialogResult.
+void manySelectedFiles() {
+    auto ws = makeSdl3();
+    const WindowId window = makeWindow(*ws);
+    const std::vector<std::string> paths = texturePaths(5000);
+    for (const EventQueueDesc& limits : {EventQueueDesc{}, EventQueueDesc{4096, 1024u * 1024u}, EventQueueDesc{7, 4096}}) {
+        EventQueue q(limits);
+        drain(*ws, q);
+        answerDialog(*ws, 41, paths);
+        answerDialog(*ws, 42, {});
+        SDL_Event wheel{};
+        wheel.type = SDL_EVENT_MOUSE_WHEEL;
+        wheel.wheel.windowID = window.value;
+        CYSLYN_CHECK(SDL_PushEvent(&wheel));
+
+        std::vector<std::string> received;
+        int results = 0;
+        bool wheelSeen = false;
+        for (int polls = 0; !wheelSeen && polls < 2000; ++polls) {
+            q.clear();
+            CYSLYN_CHECK_STATUS(ws->pollEvents(q));
+            for (const OsEvent& e : q.events()) {
+                if (e.type == OsEventType::FileDialogResult) {
+                    ++results;
+                    CYSLYN_CHECK(e.dialog.requestId == (results == 1 ? 41u : 42u));
+                    CYSLYN_CHECK(e.dialog.count == (results == 1 ? 5000u : 0u));
+                    CYSLYN_CHECK(e.dialog.status == (results == 1 ? StatusCode::Ok : StatusCode::Cancelled));
+                } else if (e.type == OsEventType::FileDialogPath) {
+                    CYSLYN_CHECK(results == 1 && e.dialog.requestId == 41u && e.dialog.index == received.size());
+                    received.emplace_back(q.text(e.dialog.path));
+                } else if (e.type == OsEventType::MouseWheel) {
+                    wheelSeen = true;
+                }
+            }
+        }
+        CYSLYN_CHECK(received == paths);
+        CYSLYN_CHECK(wheelSeen && results == 2);
+        CYSLYN_CHECK(q.droppedEvents() == 0 && q.truncatedTexts() == 0);
+    }
+}
+
 struct LogCapture {
     LogCapture() {
         SDL_GetLogOutputFunction(&previous, &previousUser);
@@ -261,6 +314,7 @@ void liveMoveReachesTheCallback() {
 void sdl3EventsRegression() {
     manyDroppedFiles();
     overflowKeepsEveryOrder();
+    manySelectedFiles();
     frozenWindowWarning();
     liveMoveReachesTheCallback();
 }

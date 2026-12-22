@@ -322,8 +322,12 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
 
 Status Sdl3Backend::pollEvents(EventQueue& queue) {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.pollEvents");
-    flushDialogs(queue);
     SDL_PumpEvents();
+    // The answer of a dialog that does not fit goes on at the next poll, before newer events: its paths stay together.
+    if (!flushDialogs(queue)) {
+        leftEvents_ = true;
+        return Status::ok();
+    }
     // Each owned SDL event produces at most one OsEvent. The first one without room, for itself or for its text,
     // stops the translation: it stays in SDL's queue for the next poll with all that follows (no loss, no cut path).
     bool full = false;

@@ -113,15 +113,7 @@ bool developmentWarnings() noexcept {
 #endif
 }
 
-void SDLCALL dialogCallback(void* userdata, const char* const* filelist, int filter);
-
-struct DialogRequest {
-    std::shared_ptr<DialogHub> hub;
-    std::uint64_t id = 0;
-    std::vector<std::string> names;
-    std::vector<std::string> patterns;
-    std::vector<SDL_DialogFileFilter> filters;
-};
+} // namespace
 
 void SDLCALL dialogCallback(void* userdata, const char* const* filelist, int filter) {
     std::unique_ptr<DialogRequest> request(static_cast<DialogRequest*>(userdata));
@@ -138,8 +130,6 @@ void SDLCALL dialogCallback(void* userdata, const char* const* filelist, int fil
     std::lock_guard lock(request->hub->mutex);
     request->hub->completed.push_back(std::move(done));
 }
-
-} // namespace
 
 Status sdlError(StatusCode code) noexcept {
     const char* message = SDL_GetError();
@@ -898,29 +888,33 @@ Result<std::uint64_t> Sdl3Backend::showFileDialog(const FileDialogDesc& desc) {
     return id;
 }
 
-void Sdl3Backend::flushDialogs(EventQueue& queue) {
-    std::vector<DialogHub::Completed> done;
+bool Sdl3Backend::flushDialogs(EventQueue& queue) {
     {
         std::lock_guard lock(dialogs_->mutex);
-        if (dialogs_->completed.empty()) return;
-        done.swap(dialogs_->completed);
+        for (DialogHub::Completed& c : dialogs_->completed) answers_.push_back(std::move(c));
+        dialogs_->completed.clear();
     }
-    for (DialogHub::Completed& c : done) {
-        OsEvent result;
-        result.type = OsEventType::FileDialogResult;
-        result.timestampNs = SDL_GetTicksNS();
-        result.dialog.requestId = c.requestId;
-        result.dialog.status = c.status;
-        result.dialog.filterIndex = c.filterIndex;
-        result.dialog.count = static_cast<std::uint32_t>(c.paths.size());
-        queue.push(result);
-        for (std::uint32_t i = 0; i < c.paths.size(); ++i) {
-            OsEvent path = result;
-            path.type = OsEventType::FileDialogPath;
-            path.dialog.index = i;
-            queue.pushWithText(path, c.paths[i], EventQueue::TextSlot::DialogPath);
+    for (; !answers_.empty(); answers_.pop_front()) {
+        DialogHub::Completed& c = answers_.front();
+        OsEvent e;
+        e.type = OsEventType::FileDialogResult;
+        e.timestampNs = SDL_GetTicksNS();
+        e.dialog.requestId = c.requestId;
+        e.dialog.status = c.status;
+        e.dialog.filterIndex = c.filterIndex;
+        e.dialog.count = static_cast<std::uint32_t>(c.paths.size());
+        if (!c.announced) {
+            if (!hasRoomFor(queue, 0)) return false;
+            c.announced = queue.push(e);
+        }
+        e.type = OsEventType::FileDialogPath;
+        for (; c.next < c.paths.size(); ++c.next) {
+            if (!hasRoomFor(queue, c.paths[c.next].size())) return false;
+            e.dialog.index = static_cast<std::uint32_t>(c.next);
+            queue.pushWithText(e, c.paths[c.next], EventQueue::TextSlot::DialogPath);
         }
     }
+    return true;
 }
 
 // --- Vulkan -----------------------------------------------------------------------------------------

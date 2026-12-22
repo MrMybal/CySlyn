@@ -10,6 +10,7 @@
 #include <SDL3/SDL_vulkan.h>
 
 #include <atomic>
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -39,10 +40,24 @@ struct DialogHub {
         StatusCode status = StatusCode::Ok;
         std::int32_t filterIndex = -1;
         std::vector<std::string> paths;
+        bool announced = false; ///< FileDialogResult delivered; `next` is the first path that is not.
+        std::size_t next = 0;
     };
     std::mutex mutex;
     std::vector<Completed> completed;
 };
+
+/// What SDL gives back to dialogCallback(), which deletes it. The filters point into its own strings.
+struct DialogRequest {
+    std::shared_ptr<DialogHub> hub;
+    std::uint64_t id = 0;
+    std::vector<std::string> names{};
+    std::vector<std::string> patterns{};
+    std::vector<SDL_DialogFileFilter> filters{};
+};
+
+/// SDL_DialogFileCallback of every file dialog. Any thread.
+void SDLCALL dialogCallback(void* userdata, const char* const* filelist, int filter);
 
 class Sdl3Backend final : public Backend {
 public:
@@ -136,6 +151,7 @@ public:
     void translate(const SDL_Event& event, EventQueue& queue);
     void onFocusChanged();
     static bool SDLCALL eventWatch(void* user, SDL_Event* event);
+    const std::shared_ptr<DialogHub>& dialogHub() const noexcept { return dialogs_; } ///< Tests answer dialogs through it.
     static SDL_HitTestResult SDLCALL hitTestTrampoline(SDL_Window* window, const SDL_Point* point, void* data);
 
 private:
@@ -143,7 +159,7 @@ private:
     const Sdl3Window* find(WindowId id) const noexcept;
     Status applyMode(Sdl3Window& w, WindowMode mode, const DisplayMode* exclusive);
     Status applyCursorMode(Sdl3Window& w);
-    void flushDialogs(EventQueue& queue);
+    bool flushDialogs(EventQueue& queue); ///< false: the queue is full, the rest waits in answers_.
     MonitorInfo describeMonitor(SDL_DisplayID display) const;
 
     WindowSystemDesc desc_;
@@ -156,6 +172,7 @@ private:
     std::map<std::uint32_t, SDL_Cursor*> cursors_;
     std::uint32_t nextCursorId_ = 1;
     std::shared_ptr<DialogHub> dialogs_ = std::make_shared<DialogHub>();
+    std::deque<DialogHub::Completed> answers_; ///< Dialogs being delivered, in order.
     std::uint64_t nextDialogId_ = 1;
     int vulkanLoads_ = 0;
     bool cursorHidden_ = false;

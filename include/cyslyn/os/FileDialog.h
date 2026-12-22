@@ -39,7 +39,8 @@ struct FileDialogDesc {
 /// Shows a native, non-blocking file dialog (Windows IFileDialog, GTK/portal, NSOpenPanel, Android SAF).
 /// Returns a request id; the outcome arrives through pollEvents() as one OsEventType::FileDialogResult
 /// (dialog.requestId, dialog.status = Ok/Cancelled/PlatformError, dialog.count) followed by `count`
-/// OsEventType::FileDialogPath events. Never blocks the caller; the event loop must keep running.
+/// OsEventType::FileDialogPath events, over several polls when they do not all fit in the EventQueue: count the paths,
+/// do not expect them all from one poll. Never blocks the caller; the event loop must keep running.
 [[nodiscard]] Result<std::uint64_t> showFileDialog(WindowSystem& system, const FileDialogDesc& desc);
 
 } // namespace cyslyn

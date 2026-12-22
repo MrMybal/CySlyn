@@ -18,6 +18,10 @@ applications : la bibliothèque est statique et un champ d'`OsEvent` change de n
     la zone, ou un `pushWithText()` direct sans place.
   - Quand une file se remplit, les événements laissés aux autres clients de SDL (CyPylor) gardent aussi leur ordre ; ils
     étaient remis derrière des événements plus récents.
+- **B2 : plus aucun chemin d'un dialogue de fichiers n'est perdu (changement de comportement).** Avec SDL3, ce qui ne
+  tenait pas dans la file était abandonné (plus de 4096 fichiers) ou coupé (plus de 64 Kio de chemins), alors que
+  `dialog.count` annonçait tout. Le reste de la réponse attend maintenant le prochain `pollEvents()`, devant les
+  événements plus récents. Attendre `count` chemins au lieu de les espérer tous d'un seul appel.
 - **A1 : une fenêtre qui se fige pendant un déplacement ou un redimensionnement est plus facile à corriger.** Windows
   empêche `pollEvents()` de rendre la main pendant ce temps ; seul `WindowSystemDesc::immediateCallback` peut dessiner.
   Nouvel exemple prêt à copier, `examples/LiveResize.cpp` ; `VulkanSurfaceBootstrap` se figeait aussi et dessine
