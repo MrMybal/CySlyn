@@ -201,8 +201,7 @@ Status Sdl3Backend::initialize() {
 Sdl3Backend::~Sdl3Backend() {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.destroy");
     if (initialized_) {
-        for (auto& [id, w] : windows_) SDL_DestroyWindow(w->window);
-        windows_.clear();
+        while (!windows_.empty()) destroyTree(windows_.begin()->second->id);
         for (auto& [id, cursor] : cursors_) SDL_DestroyCursor(cursor);
         cursors_.clear();
         if (cursorHidden_) SDL_ShowCursor();
@@ -375,6 +374,7 @@ Result<WindowId> Sdl3Backend::createWindow(const WindowDesc& desc) {
     auto record = std::make_unique<Sdl3Window>();
     record->window = window;
     record->id = WindowId{SDL_GetWindowID(window)};
+    record->parent = desc.parent;
     record->flags = desc.flags;
     record->chrome = desc.chrome;
     Sdl3Window& w = *record;
@@ -402,12 +402,23 @@ Result<WindowId> Sdl3Backend::createWindow(const WindowDesc& desc) {
 
 Status Sdl3Backend::destroyWindow(WindowId window) {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.destroyWindow");
-    auto it = windows_.find(window.value);
-    if (it == windows_.end()) return unknownWindow();
-    SDL_DestroyWindow(it->second->window);
-    windows_.erase(it);
+    if (!find(window)) return unknownWindow();
+    destroyTree(window);
     onFocusChanged();
     return Status::ok();
+}
+
+void Sdl3Backend::destroyTree(WindowId window) {
+    // SDL_DestroyWindow() also destroys the children where the driver knows them (not offscreen nor dummy). Doing it
+    // here first gives the same result everywhere and leaves no record with a dead SDL_Window.
+    for (;;) {
+        const auto child = std::find_if(windows_.rbegin(), windows_.rend(), [&](const auto& w) { return w.second->parent == window; });
+        if (child == windows_.rend()) break;
+        destroyTree(child->second->id);
+    }
+    const auto it = windows_.find(window.value);
+    SDL_DestroyWindow(it->second->window);
+    windows_.erase(it);
 }
 
 std::vector<WindowId> Sdl3Backend::windows() const {

@@ -229,6 +229,36 @@ void manySelectedFiles() {
     }
 }
 
+/// B3: closing a window closes the windows it owns, down to the last one, on every driver.
+void childrenGoWithTheirParent() {
+    auto ws = makeSdl3();
+    const WindowId other = makeWindow(*ws);
+    const WindowId main = makeWindow(*ws);
+    const WindowId palette = makeWindow(*ws, main);
+    const WindowId popup = makeWindow(*ws, palette);
+    const WindowId tool = makeWindow(*ws, main);
+    EventQueue q;
+    drain(*ws, q);
+    CYSLYN_CHECK_STATUS(ws->destroyWindow(main));
+    CYSLYN_CHECK(ws->windows() == std::vector<WindowId>{other});
+    for (WindowId gone : {main, palette, popup, tool}) {
+        CYSLYN_CHECK(ws->windowState(gone).status().code() == StatusCode::NotFound);
+        CYSLYN_CHECK(ws->destroyWindow(gone).code() == StatusCode::NotFound);
+        CYSLYN_CHECK(SDL_GetWindowFromID(gone.value) == nullptr); // the native window too
+    }
+    std::vector<WindowId> destroyed;
+    CYSLYN_CHECK_STATUS(ws->pollEvents(q));
+    for (const OsEvent& e : q.events()) {
+        if (e.type == OsEventType::WindowDestroyed) destroyed.push_back(e.window);
+    }
+    CYSLYN_CHECK(destroyed == (std::vector<WindowId>{tool, popup, palette, main})); // owned windows first
+    // The other way round, the parent stays.
+    const WindowId child = makeWindow(*ws, other);
+    CYSLYN_CHECK_STATUS(ws->destroyWindow(child));
+    CYSLYN_CHECK(ws->windows() == std::vector<WindowId>{other});
+    makeWindow(*ws, other); // and the end of the WindowSystem closes a family without help
+}
+
 struct LogCapture {
     LogCapture() {
         SDL_GetLogOutputFunction(&previous, &previousUser);
@@ -315,6 +345,7 @@ void sdl3EventsRegression() {
     manyDroppedFiles();
     overflowKeepsEveryOrder();
     manySelectedFiles();
+    childrenGoWithTheirParent();
     frozenWindowWarning();
     liveMoveReachesTheCallback();
 }

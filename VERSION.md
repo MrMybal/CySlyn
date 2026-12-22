@@ -21,6 +21,10 @@ library is static and `OsEvent` has a renamed field.
   dropped (more than 4096 files) or cut (more than 64 KiB of paths), while `dialog.count` announced everything. The rest
   of the answer now waits for the next `pollEvents()`, ahead of newer events. Wait for `count` paths instead of expecting
   them all from one poll.
+- **B3: a window closes the windows it owns (behavior change).** With SDL3 on a desktop, destroying a parent also
+  destroyed its children, but CySlyn still listed them in `windows()`, visible and with a size of 0; elsewhere, and with
+  the Null backend, they stayed open. `destroyWindow(parent)` now destroys the whole family on every backend and driver,
+  children first, with one `WindowDestroyed` each. Destroying a child after its parent returns `NotFound`.
 - **A1: a window that freezes while it is moved or resized is easier to fix.** Windows keeps `pollEvents()` from
   returning during that time; only `WindowSystemDesc::immediateCallback` can draw. New ready-to-copy example
   `examples/LiveResize.cpp`; `VulkanSurfaceBootstrap` froze too and now draws from the callback. Debug builds of CySlyn

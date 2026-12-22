@@ -92,7 +92,7 @@ struct WindowDesc {
     SurfaceApi surfaceApi = SurfaceApi::None;
     Extent2D minSize{};            ///< 0 = no constraint.
     Extent2D maxSize{};
-    WindowId parent{};             ///< Optional parent (utility / popup windows, kept above parent).
+    WindowId parent{};             ///< Optional parent (utility / popup windows): kept above it, destroyed with it.
     CustomChromeDesc chrome{};     ///< Used when flags contain CustomChrome.
 };
 

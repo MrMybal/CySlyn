@@ -22,6 +22,7 @@ namespace cyslyn::detail::sdl3 {
 struct Sdl3Window {
     SDL_Window* window = nullptr;
     WindowId id{};
+    WindowId parent{};
     WindowFlags flags = WindowFlags::None;
     CursorMode cursorMode = CursorMode::Normal;
     bool hasConfineRect = false;
@@ -157,6 +158,7 @@ public:
 private:
     Sdl3Window* find(WindowId id) noexcept;
     const Sdl3Window* find(WindowId id) const noexcept;
+    void destroyTree(WindowId window); ///< The windows it owns first, the latest one first.
     Status applyMode(Sdl3Window& w, WindowMode mode, const DisplayMode* exclusive);
     Status applyCursorMode(Sdl3Window& w);
     bool flushDialogs(EventQueue& queue); ///< false: the queue is full, the rest waits in answers_.

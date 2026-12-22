@@ -22,6 +22,11 @@ applications : la bibliothèque est statique et un champ d'`OsEvent` change de n
   tenait pas dans la file était abandonné (plus de 4096 fichiers) ou coupé (plus de 64 Kio de chemins), alors que
   `dialog.count` annonçait tout. Le reste de la réponse attend maintenant le prochain `pollEvents()`, devant les
   événements plus récents. Attendre `count` chemins au lieu de les espérer tous d'un seul appel.
+- **B3 : une fenêtre ferme les fenêtres qu'elle possède (changement de comportement).** Avec SDL3 sur un bureau, détruire
+  un parent détruisait aussi ses enfants, mais CySlyn les listait encore dans `windows()`, visibles et de taille 0 ;
+  ailleurs, et avec le backend Null, ils restaient ouverts. `destroyWindow(parent)` détruit maintenant toute la famille
+  sur tous les backends et pilotes, les enfants d'abord, avec un `WindowDestroyed` chacun. Détruire un enfant après son
+  parent renvoie `NotFound`.
 - **A1 : une fenêtre qui se fige pendant un déplacement ou un redimensionnement est plus facile à corriger.** Windows
   empêche `pollEvents()` de rendre la main pendant ce temps ; seul `WindowSystemDesc::immediateCallback` peut dessiner.
   Nouvel exemple prêt à copier, `examples/LiveResize.cpp` ; `VulkanSurfaceBootstrap` se figeait aussi et dessine

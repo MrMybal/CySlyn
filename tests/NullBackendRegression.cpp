@@ -550,6 +550,40 @@ void dropClipboardDialogs() {
     CYSLYN_CHECK_EQ(h.fileDialogRequestCount(), 2u);
 }
 
+/// B3: as with SDL3, closing a window closes the windows it owns.
+void childrenGoWithTheirParent() {
+    auto ws = makeNull();
+    EventQueue q;
+    const auto create = [&](WindowId parent) {
+        WindowDesc desc;
+        desc.parent = parent;
+        auto window = ws->createWindow(desc);
+        CYSLYN_CHECK_OK(window);
+        return *window;
+    };
+    const WindowId other = create({});
+    const WindowId main = create({});
+    const WindowId palette = create(main);
+    const WindowId popup = create(palette);
+    const WindowId tool = create(main);
+    CYSLYN_CHECK_STATUS(ws->headless()->simulateFocus(popup, true));
+    drainTypes(*ws, q);
+    CYSLYN_CHECK_STATUS(ws->destroyWindow(main));
+    CYSLYN_CHECK(ws->windows() == std::vector<WindowId>{other});
+    for (WindowId gone : {main, palette, popup, tool}) {
+        CYSLYN_CHECK(ws->windowState(gone).status().code() == StatusCode::NotFound);
+        CYSLYN_CHECK(ws->destroyWindow(gone).code() == StatusCode::NotFound);
+    }
+    drainTypes(*ws, q);
+    std::vector<WindowId> destroyed;
+    for (const OsEvent& e : q.events()) {
+        if (e.type == OsEventType::WindowDestroyed) destroyed.push_back(e.window);
+    }
+    CYSLYN_CHECK(destroyed == (std::vector<WindowId>{tool, popup, palette, main})); // owned windows first
+    CYSLYN_CHECK_STATUS(ws->destroyWindow(create(other)));
+    CYSLYN_CHECK(ws->windows() == std::vector<WindowId>{other});
+}
+
 /// B1: a text that does not fit any more waits for the next poll, whole, instead of arriving cut or empty.
 void textOverflowWaitsForTheNextPoll() {
     auto ws = makeNull();
@@ -718,5 +752,6 @@ void nullBackendRegression() {
     keyboardLayoutsAndText();
     dropClipboardDialogs();
     textOverflowWaitsForTheNextPoll();
+    childrenGoWithTheirParent();
     lifecycleSystemAndQueue();
 }

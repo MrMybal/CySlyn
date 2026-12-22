@@ -54,6 +54,7 @@ struct NullMonitor {
 
 struct NullWindow {
     WindowState state;
+    WindowId parent{};
     std::string title;
     WindowFlags flags = WindowFlags::None;
     Extent2D windowedSize{};
@@ -215,6 +216,7 @@ public:
 
         NullWindow w;
         w.state.id = WindowId{nextWindowId_++};
+        w.parent = desc.parent;
         w.title = desc.title;
         w.flags = desc.flags;
         w.minSize = desc.minSize;
@@ -266,8 +268,14 @@ public:
 
     Status destroyWindow(WindowId window) override {
         CYSLYN_TRACE_SCOPE("CySlyn.Null.destroyWindow");
-        NullWindow* w = findWindow(window);
+        const NullWindow* w = findWindow(window);
         if (!w) return unknownWindow();
+        for (;;) { // the windows it owns first, the latest one first, as with SDL3
+            const auto child = std::find_if(windows_.rbegin(), windows_.rend(), [&](const auto& c) { return c.second.parent == window; });
+            if (child == windows_.rend()) break;
+            const WindowId id = child->second.state.id;
+            if (const Status s = destroyWindow(id); !s) return s;
+        }
         if (w->state.mode == WindowMode::ExclusiveFullscreen) restoreDesktopMode(w->state.monitor);
         if (focused_ == window) focused_ = {};
         windows_.erase(window.value);
