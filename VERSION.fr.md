@@ -2,6 +2,23 @@
 
 [English](VERSION.md)
 
+## Non publié
+
+Corrections de l'audit du 2026-12-22 (commit `33461f7`). Aucun format de fichier n'est concerné. Recompiler les
+applications : la bibliothèque est statique et un champ d'`OsEvent` change de nom.
+
+- **B1 : un chemin déposé n'arrive plus jamais coupé ni vide (changement de comportement).** Déposer environ 950 fichiers
+  remplissait la zone de texte de 64 Kio d'`EventQueue` ; le chemin suivant arrivait coupé et les autres vides, comme des
+  événements valides. Un événement dont le texte ne tient pas attend maintenant le prochain `pollEvents()`, dans l'ordre,
+  avec tout ce qui le suit. Même règle pour le texte saisi et le texte IME, dans les deux
+  backends. Un gros dépôt peut donc s'étaler sur plusieurs appels : `DropComplete` arrive toujours en dernier.
+  Vider la file entre deux appels, sinon plus rien ne peut arriver.
+  - **API :** `OsEvent::reserved` devient `OsEvent::flags` (`OsEventFlags`, même place, même taille, 0 par défaut).
+    `OsEventFlags::TextTruncated` marque un événement dont le texte a été coupé : seulement un texte plus grand que toute
+    la zone, ou un `pushWithText()` direct sans place.
+  - Quand une file se remplit, les événements laissés aux autres clients de SDL (CyPylor) gardent aussi leur ordre ; ils
+    étaient remis derrière des événements plus récents.
+
 ## 0.1.1 (2026-12-04)
 
 - Intégration facultative `CYSLYN_TRACE` avec un runtime CyInsightLib commun, portées privées fenêtres/événements/OS/Vulkan,

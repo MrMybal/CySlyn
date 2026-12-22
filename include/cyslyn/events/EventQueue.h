@@ -25,8 +25,10 @@ struct EventQueueDesc {
 ///   windows.pollEvents(queue);
 ///   for (const OsEvent& e : queue.events()) { ... queue.text(e.text.text) ... }
 ///
-/// When full, new events are dropped (counted in droppedEvents()); text that does not fit in the arena is
-/// truncated on a UTF-8 code point boundary (counted in truncatedTexts()). Ordering is always preserved.
+/// pollEvents()/waitEvents() never overfill it: an OS event without room for itself or for its whole text waits for
+/// the next call, in order. Only a text larger than the whole arena is cut, on a UTF-8 code point boundary; its event
+/// says so (OsEventFlags::TextTruncated). Direct push*() calls on a full queue drop the event (droppedEvents()) or
+/// cut its text (truncatedTexts(), same flag).
 class EventQueue {
 public:
     explicit EventQueue(const EventQueueDesc& desc = {});
@@ -39,11 +41,13 @@ public:
     /// Appends an event. Returns false (and counts a drop) when the queue is full.
     bool push(const OsEvent& event) noexcept;
 
-    /// Copies `text` into the arena and stores its TextRef into the payload slot selected by `slot`.
+    /// Copies `text` into the arena and stores its TextRef into the payload slot selected by `slot`. Text that does
+    /// not fit is cut and the event gets OsEventFlags::TextTruncated.
     enum class TextSlot : std::uint8_t { Text, DropText, DropSource, DialogPath };
     bool pushWithText(OsEvent event, std::string_view text, TextSlot slot) noexcept;
 
-    /// Stores UTF-8 bytes in the arena without pushing an event (for multi-text payloads).
+    /// Stores UTF-8 bytes in the arena without pushing an event (for multi-text payloads). Cut when the returned
+    /// size is smaller than text.size().
     [[nodiscard]] TextRef storeText(std::string_view text) noexcept;
 
     void clear() noexcept;

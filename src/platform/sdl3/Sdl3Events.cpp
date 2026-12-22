@@ -16,6 +16,22 @@ bool inRange(Uint32 type, Uint32 first, Uint32 last) noexcept { return type >= f
 
 std::uint32_t clampU32(Sint32 v) noexcept { return v < 0 ? 0u : static_cast<std::uint32_t>(v); }
 
+std::string_view view(const char* text) noexcept { return text ? std::string_view(text) : std::string_view(); }
+
+/// Arena bytes translate() needs for this event.
+std::size_t textBytes(const SDL_Event& ev) noexcept {
+    switch (ev.type) {
+    case SDL_EVENT_TEXT_INPUT: return view(ev.text.text).size();
+    case SDL_EVENT_TEXT_EDITING: return view(ev.edit.text).size();
+    case SDL_EVENT_DROP_BEGIN:
+    case SDL_EVENT_DROP_COMPLETE:
+    case SDL_EVENT_DROP_POSITION:
+    case SDL_EVENT_DROP_FILE:
+    case SDL_EVENT_DROP_TEXT: return view(ev.drop.source).size() + view(ev.drop.data).size();
+    default: return 0;
+    }
+}
+
 OsEvent base(OsEventType type, Uint64 timestamp, SDL_WindowID window = 0) noexcept {
     OsEvent e;
     e.type = type;
@@ -195,14 +211,14 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
         OsEvent e = base(OsEventType::TextInput, ev.text.timestamp, ev.text.windowID);
         e.text.start = -1;
         e.text.length = -1;
-        queue.pushWithText(e, ev.text.text ? std::string_view(ev.text.text) : std::string_view(), EventQueue::TextSlot::Text);
+        queue.pushWithText(e, view(ev.text.text), EventQueue::TextSlot::Text);
         return;
     }
     case SDL_EVENT_TEXT_EDITING: {
         OsEvent e = base(OsEventType::TextEditing, ev.edit.timestamp, ev.edit.windowID);
         e.text.start = ev.edit.start;
         e.text.length = ev.edit.length;
-        queue.pushWithText(e, ev.edit.text ? std::string_view(ev.edit.text) : std::string_view(), EventQueue::TextSlot::Text);
+        queue.pushWithText(e, view(ev.edit.text), EventQueue::TextSlot::Text);
         return;
     }
     case SDL_EVENT_KEYMAP_CHANGED: pushApp(OsEventType::KeymapChanged); return;
@@ -285,12 +301,12 @@ void Sdl3Backend::translate(const SDL_Event& ev, EventQueue& queue) {
         OsEvent e = base(type, ev.drop.timestamp, ev.drop.windowID);
         e.drop.x = ev.drop.x;
         e.drop.y = ev.drop.y;
-        if (ev.drop.source) e.drop.source = queue.storeText(ev.drop.source);
-        if (ev.drop.data) {
-            queue.pushWithText(e, ev.drop.data, EventQueue::TextSlot::DropText);
-        } else {
-            queue.push(e);
-        }
+        const std::string_view data = view(ev.drop.data);
+        const std::string_view source = view(ev.drop.source);
+        e.drop.text = queue.storeText(data); // the path first: it matters more than the name of the application
+        e.drop.source = queue.storeText(source);
+        if (e.drop.text.size != data.size() || e.drop.source.size != source.size()) e.flags = OsEventFlags::TextTruncated;
+        queue.push(e);
         return;
     }
     default:
@@ -302,32 +318,40 @@ Status Sdl3Backend::pollEvents(EventQueue& queue) {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.pollEvents");
     flushDialogs(queue);
     SDL_PumpEvents();
-    // Each owned SDL event produces at most one OsEvent: never take more than the queue can hold, so
-    // overflow stays in SDL's queue for the next poll (no loss, no reordering).
+    // Each owned SDL event produces at most one OsEvent. The first one without room, for itself or for its text,
+    // stops the translation: it stays in SDL's queue for the next poll with all that follows (no loss, no cut path).
+    bool full = false;
     for (;;) {
         const std::size_t room = queue.capacity() > queue.size() ? queue.capacity() - queue.size() : 0;
-        if (room == 0) break;
+        full = full || room == 0;
+        if (full) break;
         const int wanted = static_cast<int>(std::min(room, scratch_.size()));
         const int got = SDL_PeepEvents(scratch_.data(), wanted, SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
         if (got <= 0) break;
         for (int i = 0; i < got; ++i) {
             const SDL_Event& ev = scratch_[static_cast<std::size_t>(i)];
             const bool foreignUserEvent = ev.type == wakeEventType_ && ev.user.data1 != this;
-            if (owns(ev.type) && !foreignUserEvent) {
+            const bool mine = owns(ev.type) && !foreignUserEvent;
+            full = full || (mine && !hasRoomFor(queue, textBytes(ev)));
+            if (mine && !full) {
                 translate(ev, queue);
             } else {
-                foreign_.push_back(ev);
+                kept_.push_back(ev);
             }
         }
         if (got < wanted) break;
     }
-    if (!foreign_.empty()) {
-        SDL_PeepEvents(foreign_.data(), static_cast<int>(foreign_.size()), SDL_ADDEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
-        foreign_.clear();
-        hadForeignEvents_ = true;
-    } else {
-        hadForeignEvents_ = false;
+    leftEvents_ = full || !kept_.empty();
+    if (kept_.empty()) return Status::ok();
+    // SDL only adds at the end of its queue: what is still there goes through kept_ too, or it would come first.
+    while (full) {
+        const int got = SDL_PeepEvents(scratch_.data(), static_cast<int>(scratch_.size()), SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
+        if (got <= 0) break;
+        kept_.insert(kept_.end(), scratch_.begin(), scratch_.begin() + got);
     }
+    // The text of an event is owned by SDL and follows it back into the queue.
+    SDL_PeepEvents(kept_.data(), static_cast<int>(kept_.size()), SDL_ADDEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
+    kept_.clear();
     return Status::ok();
 }
 
@@ -335,7 +359,7 @@ Status Sdl3Backend::waitEvents(EventQueue& queue, std::uint32_t timeoutMs) {
     CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitEvents");
     const std::size_t before = queue.size();
     Status s = pollEvents(queue);
-    if (!s || queue.size() != before || timeoutMs == 0 || hadForeignEvents_) return s;
+    if (!s || queue.size() != before || timeoutMs == 0 || leftEvents_) return s;
     // Peek-wait (event pointer null): returns on the first queued event, ours or another client's.
     {
         CYSLYN_TRACE_SCOPE("CySlyn.SDL3.waitForEvent");

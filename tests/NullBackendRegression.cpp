@@ -550,6 +550,76 @@ void dropClipboardDialogs() {
     CYSLYN_CHECK_EQ(h.fileDialogRequestCount(), 2u);
 }
 
+/// B1: a text that does not fit any more waits for the next poll, whole, instead of arriving cut or empty.
+void textOverflowWaitsForTheNextPoll() {
+    auto ws = makeNull();
+    auto& h = *ws->headless();
+    EventQueue q;
+    auto win = ws->createWindow({});
+    drainTypes(*ws, q);
+
+    std::vector<std::string> paths;
+    for (int i = 0; i < 1000; ++i) {
+        const std::string number = std::to_string(10000 + i).substr(1);
+        paths.push_back("D:/Projets/MonJeu/Assets/Textures/Environnement/foret_" + number + "_albedo.png");
+    }
+    CYSLYN_CHECK_STATUS(h.injectDropFiles(*win, paths));
+    std::vector<std::string> received;
+    std::vector<OsEventType> types;
+    int polls = 0;
+    while (h.pendingEventCount() > 0 && polls < 10) {
+        ++polls;
+        for (OsEventType t : drainTypes(*ws, q)) types.push_back(t);
+        for (const OsEvent& e : q.events()) {
+            if (e.type == OsEventType::DropFile) received.emplace_back(q.text(e.drop.text));
+        }
+    }
+    CYSLYN_CHECK(received == paths);
+    CYSLYN_CHECK(types.front() == OsEventType::DropBegin && types.back() == OsEventType::DropComplete);
+    CYSLYN_CHECK_EQ(polls, 2);
+    CYSLYN_CHECK(q.truncatedTexts() == 0 && q.droppedEvents() == 0);
+
+    // The paths of a file dialog follow the same rule.
+    FileDialogDesc open;
+    open.allowMultiple = true;
+    CYSLYN_CHECK_OK(showFileDialog(*ws, open));
+    h.queueFileDialogResponse(paths);
+    received.clear();
+    for (polls = 0; received.size() < paths.size() && polls < 10; ++polls) {
+        drainTypes(*ws, q);
+        for (const OsEvent& e : q.events()) {
+            if (e.type == OsEventType::FileDialogPath) received.emplace_back(q.text(e.dialog.path));
+        }
+    }
+    CYSLYN_CHECK(received == paths);
+
+    // Typed text too, and the events behind it keep their place.
+    EventQueue small({16, 12});
+    CYSLYN_CHECK_STATUS(h.injectTextInput(*win, "0123456789"));
+    CYSLYN_CHECK_STATUS(h.injectTextInput(*win, "abcdefghij"));
+    CYSLYN_CHECK_STATUS(h.injectMouseWheel(*win, 0.0f, 1.0f));
+    CYSLYN_CHECK_STATUS(ws->pollEvents(small));
+    CYSLYN_CHECK(small.size() == 1 && small.text(small.events()[0].text.text) == "0123456789");
+    CYSLYN_CHECK_STATUS(ws->pollEvents(small)); // not cleared: still no room
+    CYSLYN_CHECK_EQ(small.size(), 1u);
+    small.clear();
+    CYSLYN_CHECK_STATUS(ws->pollEvents(small));
+    CYSLYN_CHECK(small.size() == 2 && small.text(small.events()[0].text.text) == "abcdefghij");
+    CYSLYN_CHECK(small.events()[1].type == OsEventType::MouseWheel && small.truncatedTexts() == 0);
+
+    // A text larger than the whole arena cannot wait for ever: it comes alone, cut and marked, then the rest follows.
+    CYSLYN_CHECK_STATUS(h.injectTextInput(*win, "ab"));
+    CYSLYN_CHECK_STATUS(h.injectDropText(*win, "0123456789ABCDEF"));
+    small.clear();
+    CYSLYN_CHECK_STATUS(ws->pollEvents(small));
+    CYSLYN_CHECK(small.size() == 2 && small.events()[1].type == OsEventType::DropBegin);
+    small.clear();
+    CYSLYN_CHECK_STATUS(ws->pollEvents(small));
+    CYSLYN_CHECK(small.size() == 2 && small.text(small.events()[0].drop.text) == "0123456789AB");
+    CYSLYN_CHECK(hasFlag(small.events()[0].flags, OsEventFlags::TextTruncated) && small.truncatedTexts() == 1);
+    CYSLYN_CHECK(small.events()[1].type == OsEventType::DropComplete && small.events()[1].flags == OsEventFlags::None);
+}
+
 struct LifecycleLog {
     std::vector<OsEventType> immediate;
 };
@@ -647,5 +717,6 @@ void nullBackendRegression() {
     cursorAndMouse();
     keyboardLayoutsAndText();
     dropClipboardDialogs();
+    textOverflowWaitsForTheNextPoll();
     lifecycleSystemAndQueue();
 }

@@ -26,6 +26,7 @@ void layoutContracts() {
     static_assert(std::is_trivially_copyable_v<OsEvent>);
     static_assert(std::is_standard_layout_v<OsEvent>);
     static_assert(offsetof(OsEvent, type) == 0);
+    static_assert(offsetof(OsEvent, flags) == 2 && sizeof(OsEventFlags) == 2);
     static_assert(offsetof(OsEvent, window) == 4);
     static_assert(offsetof(OsEvent, timestampNs) == 8);
     static_assert(offsetof(OsEvent, raw) == 16);
@@ -176,16 +177,19 @@ void eventQueueContracts() {
     const OsEvent& stored = queue.events()[0];
     CYSLYN_CHECK(queue.text(stored.text.text) == "h\xC3\xA9llo");
     CYSLYN_CHECK_EQ(queue.textUsed(), 6u);
+    CYSLYN_CHECK(!hasFlag(stored.flags, OsEventFlags::TextTruncated));
 
     // 17-byte arena, 11 bytes left; "\xE2\x82\xAC" (euro, 3 bytes) x4 = 12 bytes -> truncated to 3 whole code points (9 bytes).
     CYSLYN_CHECK(queue.pushWithText(e, "\xE2\x82\xAC\xE2\x82\xAC\xE2\x82\xAC\xE2\x82\xAC", EventQueue::TextSlot::Text));
     CYSLYN_CHECK_EQ(queue.events()[1].text.text.size, 9u);
     CYSLYN_CHECK_EQ(queue.truncatedTexts(), 1u);
+    CYSLYN_CHECK(hasFlag(queue.events()[1].flags, OsEventFlags::TextTruncated)); // B1: the event itself says so
 
     OsEvent drop;
     drop.type = OsEventType::DropFile;
     CYSLYN_CHECK(queue.pushWithText(drop, "ab", EventQueue::TextSlot::DropText));
     CYSLYN_CHECK(queue.text(queue.events()[2].drop.text) == "ab");
+    CYSLYN_CHECK(queue.events()[2].flags == OsEventFlags::None);
     OsEvent last;
     last.type = OsEventType::QuitRequested;
     CYSLYN_CHECK(queue.push(last));

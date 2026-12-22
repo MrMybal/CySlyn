@@ -9,6 +9,7 @@
 #include <cyslyn/window/HeadlessControl.h>
 #include <cyslyn/window/WindowSystem.h>
 
+#include <cstddef>
 #include <memory>
 #include <span>
 #include <string>
@@ -18,6 +19,14 @@ namespace cyslyn::detail {
 
 inline Status notSupported(const char* what = "Not supported by this backend") noexcept {
     return Status(StatusCode::NotSupported, what);
+}
+
+/// Whether `queue` can take one more event carrying `textBytes` of text without dropping or cutting anything.
+/// Otherwise the backend keeps the event for the next poll. An empty arena takes any text: one larger than the whole
+/// arena would block the events behind it for ever (it is cut and flagged OsEventFlags::TextTruncated).
+inline bool hasRoomFor(const EventQueue& queue, std::size_t textBytes) noexcept {
+    if (queue.size() >= queue.capacity()) return false;
+    return queue.textUsed() == 0 || textBytes <= queue.textCapacity() - queue.textUsed();
 }
 
 class Backend {

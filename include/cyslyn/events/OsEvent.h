@@ -226,10 +226,22 @@ struct ThemePayload {
     SystemTheme theme;
 };
 
+enum class OsEventFlags : std::uint16_t {
+    None = 0,
+    TextTruncated = 1u << 0, ///< A text of this event was cut to fit the EventQueue arena: never use it as a path.
+};
+
+[[nodiscard]] constexpr OsEventFlags operator|(OsEventFlags a, OsEventFlags b) noexcept {
+    return static_cast<OsEventFlags>(static_cast<std::uint16_t>(static_cast<unsigned>(a) | static_cast<unsigned>(b)));
+}
+[[nodiscard]] constexpr bool hasFlag(OsEventFlags value, OsEventFlags flag) noexcept {
+    return (static_cast<unsigned>(value) & static_cast<unsigned>(flag)) != 0;
+}
+
 /// Fixed-size (64 bytes), trivially copyable raw OS event. Variable-length data lives in the EventQueue arena.
 struct OsEvent {
     OsEventType type = OsEventType::None;
-    std::uint16_t reserved = 0;
+    OsEventFlags flags = OsEventFlags::None;
     WindowId window{};            ///< Target window, 0 for app/monitor events.
     std::uint64_t timestampNs = 0; ///< Monotonic OS timestamp (SDL_GetTicksNS clock).
     union {

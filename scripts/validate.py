@@ -126,7 +126,7 @@ def main():
         driver = 'windows' if WIN else ('cocoa' if sys.platform == 'darwin' else
                                         ('x11' if os.environ.get('DISPLAY') else 'wayland'))
         env = dict(os.environ, CYSLYN_TEST_VIDEO_DRIVER=driver)
-        out = sh([str(bin_dir(full_preset) / exe('cyslyn_tests')), 'scancodeParity', 'sdl3Smoke', 'vulkanSurface'], env=env, capture=True)
+        out = sh([str(bin_dir(full_preset) / exe('cyslyn_tests')), 'scancodeParity', 'sdl3Smoke', 'sdl3Events', 'vulkanSurface'], env=env, capture=True)
         print(out)
         return {'driver': driver, 'ok': ' 0 failure(s)' in out, 'output': out.splitlines()[-12:]}
 

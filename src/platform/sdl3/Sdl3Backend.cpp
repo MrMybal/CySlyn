@@ -193,7 +193,7 @@ Status Sdl3Backend::initialize() {
     wakeEventType_ = SDL_RegisterEvents(1);
     if (desc_.immediateCallback) watchInstalled_ = SDL_AddEventWatch(&Sdl3Backend::eventWatch, this);
     scratch_.resize(256);
-    foreign_.reserve(256);
+    kept_.reserve(256);
     return Status::ok();
 }
 

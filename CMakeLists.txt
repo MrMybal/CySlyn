@@ -229,9 +229,10 @@ int cyslyn_header_check_${_id}() { return 0; }
         target_sources(cyslyn_tests PRIVATE
             tests/ScancodeParityRegression.cpp
             tests/Sdl3SmokeRegression.cpp
+            tests/Sdl3EventsRegression.cpp
         )
         target_link_libraries(cyslyn_tests PRIVATE SDL3::SDL3-static)
-        list(APPEND _cyslyn_suites scancodeParity sdl3Smoke)
+        list(APPEND _cyslyn_suites scancodeParity sdl3Smoke sdl3Events)
         if(CYSLYN_BUILD_VULKAN_SURFACE)
             target_sources(cyslyn_tests PRIVATE tests/VulkanSurfaceRegression.cpp)
             list(APPEND _cyslyn_suites vulkanSurface)
@@ -252,7 +253,7 @@ int cyslyn_header_check_${_id}() { return 0; }
     if(CYSLYN_HAS_SDL3)
         # CI-safe: the SDL3 smoke suite runs on SDL's offscreen/dummy driver unless CYSLYN_TEST_VIDEO_DRIVER is set.
         # SDL3 owns process-global state (event queue, hints): never run SDL suites concurrently.
-        set_tests_properties(cyslyn_scancodeParity cyslyn_sdl3Smoke PROPERTIES RUN_SERIAL TRUE)
+        set_tests_properties(cyslyn_scancodeParity cyslyn_sdl3Smoke cyslyn_sdl3Events PROPERTIES RUN_SERIAL TRUE)
         if(CYSLYN_BUILD_VULKAN_SURFACE)
             set_tests_properties(cyslyn_vulkanSurface PROPERTIES RUN_SERIAL TRUE)
             if(CYSLYN_SANITIZE_ADDRESS AND NOT MSVC)

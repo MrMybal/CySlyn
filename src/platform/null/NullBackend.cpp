@@ -121,7 +121,7 @@ public:
     Status pollEvents(EventQueue& queue) override {
         CYSLYN_TRACE_SCOPE("CySlyn.Null.pollEvents");
         flushDialogs();
-        while (!pending_.empty() && queue.size() < queue.capacity()) {
+        while (!pending_.empty() && hasRoomFor(queue, pending_.front().text.size())) {
             PendingEvent& p = pending_.front();
             if (p.hasText) {
                 queue.pushWithText(p.event, p.text, p.slot);

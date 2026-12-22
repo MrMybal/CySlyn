@@ -2,6 +2,22 @@
 
 [Français](VERSION.fr.md)
 
+## Unreleased
+
+Corrections from the audit of 2026-12-22 (commit `33461f7`). No file format is involved. Rebuild the applications: the
+library is static and `OsEvent` has a renamed field.
+
+- **B1: a dropped path is never cut or empty any more (behavior change).** Dropping about 950 files filled the 64 KiB
+  text arena of `EventQueue`; the next path arrived cut and the following ones empty, as valid events. An event whose
+  text does not fit now waits for the next `pollEvents()`, in order, with everything behind it. The same holds for typed
+  text and IME text, in both backends. A large drop can therefore span several polls:
+  `DropComplete` still comes last. Clear the queue between two polls, or nothing more can arrive.
+  - **API:** `OsEvent::reserved` is now `OsEvent::flags` (`OsEventFlags`, same place, same size, 0 by default).
+    `OsEventFlags::TextTruncated` marks an event whose text was cut: only a text larger than the whole arena, or a direct
+    `pushWithText()` without room.
+  - When a queue fills up, the events left to other SDL clients (CyPylor) also keep their order; they were put back
+    behind newer ones.
+
 ## 0.1.1 (2026-12-04)
 
 - Optional `CYSLYN_TRACE` integration with a common CyInsightLib runtime, private scopes for window/event/OS/Vulkan operations,

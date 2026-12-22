@@ -13,6 +13,7 @@ void nullBackendRegression();
 #if CYSLYN_TEST_SDL3
 void scancodeParityRegression();
 void sdl3SmokeRegression();
+void sdl3EventsRegression();
 #if CYSLYN_TEST_VULKAN_SURFACE
 void vulkanSurfaceRegression();
 #endif
@@ -32,6 +33,7 @@ const Suite kSuites[] = {
 #if CYSLYN_TEST_SDL3
     {"scancodeParity", &scancodeParityRegression},
     {"sdl3Smoke", &sdl3SmokeRegression},
+    {"sdl3Events", &sdl3EventsRegression},
 #if CYSLYN_TEST_VULKAN_SURFACE
     {"vulkanSurface", &vulkanSurfaceRegression},
 #endif

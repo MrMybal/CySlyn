@@ -69,6 +69,7 @@ bool EventQueue::pushWithText(OsEvent event, std::string_view text, TextSlot slo
         return false;
     }
     const TextRef ref = storeText(text);
+    if (ref.size != text.size()) event.flags = event.flags | OsEventFlags::TextTruncated;
     switch (slot) {
     case TextSlot::Text: event.text.text = ref; break;
     case TextSlot::DropText: event.drop.text = ref; break;

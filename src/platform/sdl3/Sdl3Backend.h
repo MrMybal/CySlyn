@@ -131,7 +131,7 @@ public:
     /// gamepad, sensor, audio, camera, render, user events) belongs to other SDL clients such as CyPylor and is
     /// put back in the SDL queue, in order.
     bool owns(Uint32 type) const noexcept;
-    /// Translates one owned SDL event into at most one OsEvent.
+    /// Translates one owned SDL event into at most one OsEvent, for which the queue must have room.
     void translate(const SDL_Event& event, EventQueue& queue);
     void onFocusChanged();
     static bool SDLCALL eventWatch(void* user, SDL_Event* event);
@@ -158,9 +158,9 @@ private:
     int vulkanLoads_ = 0;
     bool cursorHidden_ = false;
     std::vector<SDL_Event> scratch_;  ///< Preallocated pump buffer (no per-frame allocation).
-    std::vector<SDL_Event> foreign_;  ///< Events of other SDL clients (CyPylor gamepads...) put back in order.
+    std::vector<SDL_Event> kept_;     ///< Put back in order: events of other SDL clients (CyPylor gamepads...) and overflow.
     Uint32 wakeEventType_ = 0;
-    bool hadForeignEvents_ = false;
+    bool leftEvents_ = false; ///< The last poll left events in SDL's queue: waiting would return at once.
     bool ownsLiveFlag_ = false;
 };
 
