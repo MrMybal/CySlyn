@@ -5,7 +5,7 @@ description: Lire les entrées brutes et respecter la durée de vie des textes.
 section: Manuel
 order: 30
 parent: overview
-sourceRevision: 1
+sourceRevision: 2
 ---
 
 ## File et durée de vie {#queue}
@@ -14,13 +14,21 @@ Allouez `EventQueue` une fois, puis appelez `clear()` et `pollEvents(queue)` ou 
 La collecte ajoute les événements sans vider la file. `OsEvent` est un enregistrement de 64 octets à copie triviale.
 Les références de texte pointent dans l'arène : lisez-les via `queue.text(ref)` et copiez-les avant le prochain vidage.
 
-Valeurs par défaut : 4096 événements et 64 Kio de texte UTF-8. Un `push()` direct compte les pertes si la file
-est pleine ; le texte est tronqué aux frontières UTF-8 si son stockage est épuisé. `droppedEvents()` et
-`truncatedTexts()` persistent après vidage. La pompe diffère les événements restants lorsque la capacité en
-événements est épuisée. Dimensionnez également le stockage texte selon votre charge.
+Valeurs par défaut : 4096 événements et 64 Kio de texte UTF-8. Quand la file n'a plus de place pour un événement ou
+pour son texte entier, il attend la collecte suivante avec tout ce qui le suit : rien n'est perdu, coupé ni réordonné.
+Un gros dépôt ou une grande sélection de fichiers peut donc s'étaler sur plusieurs collectes. Videz la file entre deux
+collectes, sinon plus rien ne peut arriver.
+
+Seul un texte plus grand que toute l'arène est coupé, à une frontière UTF-8 ; `hasFlag(event.flags,
+OsEventFlags::TextTruncated)` désigne alors l'événement. N'utilisez jamais un tel chemin. Si vous remplissez vous-même
+une file, un `push()` direct sans place perd l'événement. `droppedEvents()` et `truncatedTexts()` persistent après vidage.
+
+`waitEvents` dort jusqu'à un événement, la réponse d'un dialogue de fichiers, un `wakeUp()` ou la fin du délai. Un
+`wakeUp()` fait alors que personne n'attend met fin à la prochaine attente.
 
 Une demande de fermeture ne détruit pas la fenêtre. Traitez `WindowCloseRequested`, libérez les ressources
-applicatives, puis appelez `destroyWindow`. `QuitRequested` signale l'arrêt de l'application.
+applicatives, puis appelez `destroyWindow`. Il détruit aussi les fenêtres dont `WindowDesc::parent` est celle-ci, les
+enfants d'abord, avec un `WindowDestroyed` chacune ; leurs identifiants retournent ensuite `NotFound`. `QuitRequested` signale l'arrêt de l'application.
 
 ## Clavier et texte {#keyboard}
 

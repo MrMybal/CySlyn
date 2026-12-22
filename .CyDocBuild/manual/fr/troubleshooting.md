@@ -5,7 +5,7 @@ description: Diagnostiquer les limites des backends, événements et plateformes
 section: Manuel
 order: 90
 parent: overview
-sourceRevision: 1
+sourceRevision: 2
 ---
 
 ## Backend indisponible {#backend}
@@ -23,7 +23,9 @@ qu'une demande acceptée est déjà visible. Offscreen limite modes vidéo, hit-
 Pour Vulkan indisponible, examinez [les erreurs de surface](doc:vulkan#errors).
 
 Si le texte manque ou devient invalide après une image, copiez-le avant `EventQueue::clear()`.
-Si les compteurs augmentent, agrandissez les capacités événements/texte et collectez régulièrement.
+Si `droppedEvents()` augmente, un `push()` direct n'avait plus de place : agrandissez la capacité. Si `truncatedTexts()`
+augmente, un texte dépassait l'arène. Si les événements n'arrivent plus, videz la file avant chaque collecte.
+Si l'image se fige quand une fenêtre est déplacée ou redimensionnée, [dessinez depuis le callback immédiat](doc:os-services#lifecycle).
 Si le rendu est étiré ou tronqué, utilisez les pixels du framebuffer plutôt que les dimensions logiques d'interface.
 
 ## Périmètre des plateformes {#platforms}

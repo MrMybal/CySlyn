@@ -5,7 +5,7 @@ description: Choose fullscreen modes and interpret display scaling and HDR.
 section: Manual
 order: 40
 parent: overview
-revision: 1
+revision: 2
 ---
 
 ## Window modes {#modes}
@@ -45,5 +45,7 @@ Custom chrome uses `CustomChromeDesc` or `setHitTestCallback` for caption/resize
 | `peakNits()` | SDR white with HDR off; otherwise known panel peak or white × headroom |
 
 SDL3 supplies white/headroom per window. Inspect the target window's state and `WindowHdrStateChanged`.
-Monitor information may use defaults when no application window is on that display.
+`MonitorHdrChanged` comes just before them, once per change of the monitor, and `monitorInfo()` agrees with it.
+SDL3 says nothing about a monitor that has none of your windows: a change is then reported when a window is created
+there. Until then, monitor information may use defaults; on Windows, `hdrEnabled` is always current.
 The renderer chooses formats, colour space and tone mapping using these values; see [Vulkan](doc:vulkan#lifecycle).

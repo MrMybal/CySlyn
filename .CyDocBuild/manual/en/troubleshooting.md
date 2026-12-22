@@ -5,7 +5,7 @@ description: Diagnose backend, event and platform limitations.
 section: Manual
 order: 90
 parent: overview
-revision: 1
+revision: 2
 ---
 
 ## Backend unavailable {#backend}
@@ -23,7 +23,9 @@ is already visible. Offscreen has limited monitor modes, hit testing and icons.
 For unavailable Vulkan presentation, inspect [surface errors](doc:vulkan#errors).
 
 If text is missing/corrupt after a frame, copy it before `EventQueue::clear()`.
-If counters rise, enlarge event/text capacities and pump regularly.
+If `droppedEvents()` rises, a direct `push()` had no room: enlarge the capacity. If `truncatedTexts()` rises, a text
+was larger than the arena. If events stop arriving, clear the queue before each poll.
+If the picture freezes while a window is moved or resized, [draw from the immediate callback](doc:os-services#lifecycle).
 If rendering looks scaled or clipped, use framebuffer pixels rather than logical UI dimensions.
 
 ## Platform scope {#platforms}

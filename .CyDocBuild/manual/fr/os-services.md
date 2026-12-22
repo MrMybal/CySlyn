@@ -5,7 +5,7 @@ description: Utiliser dialogues natifs, presse-papiers, alimentation et cycle de
 section: Manuel
 order: 60
 parent: overview
-sourceRevision: 1
+sourceRevision: 2
 ---
 
 ## Dialogues fichiers natifs {#dialogs}
@@ -15,7 +15,8 @@ Incluez `cyslyn/os/FileDialog.h`. Renseignez un `FileDialogDesc` avec type (`Ope
 Vérifiez `showFileDialog(system, desc)` pour obtenir l'identifiant de requête, puis continuez à collecter les événements.
 
 `FileDialogResult` fournit identifiant, statut et nombre de chemins, suivi d'autant d'événements `FileDialogPath`.
-Lisez les chemins via `queue.text(event.dialog.path)` et copiez-les avant vidage.
+Lisez les chemins via `queue.text(event.dialog.path)` et copiez-les avant vidage. Attendez `count` chemins : une grande
+sélection arrive en plusieurs collectes. La réponse met fin à un `waitEvents()` en cours.
 L'annulation est un résultat normal. Les dialogues natifs peuvent apparaître même avec le pilote vidéo offscreen de SDL.
 
 ## Presse-papiers, dépôt et alimentation {#desktop}
@@ -34,6 +35,12 @@ Définissez `WindowSystemDesc::immediateCallback` pour les événements ne pouva
 comme le passage en arrière-plan Android, l'arrêt, la mémoire faible et le rendu pendant un redimensionnement.
 Le callback s'exécute dans la pompe/surveillance OS et peut employer un autre thread sur certaines plateformes :
 gardez-le court et respectez la propriété des ressources et threads.
+
+Windows et macOS empêchent `pollEvents()` de revenir tant que l'utilisateur déplace ou redimensionne une fenêtre. Sans
+callback, l'image reste figée pendant ce temps. Dessinez une image quand le callback reçoit `WindowExposed` ;
+`examples/LiveResize.cpp` est un programme complet à recopier. CySlyn compilé sans `NDEBUG` écrit un avertissement dans
+le journal SDL quand une fenêtre se fige ainsi. La variable d'environnement `CYSLYN_DEV_WARNINGS` à `1` ou `0` le force
+ou le masque dans toute compilation.
 
 Sous Android, libérez la présentation sur `AppWillEnterBackground` et recréez-la après `AppDidEnterForeground`.
 Le moteur fournit les classes Java SDLActivity et un `libmain.so` exportant `SDL_main`.

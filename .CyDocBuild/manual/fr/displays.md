@@ -5,7 +5,7 @@ description: Choisir les modes plein écran et interpréter les dimensions et le
 section: Manuel
 order: 40
 parent: overview
-sourceRevision: 1
+sourceRevision: 2
 ---
 
 ## Modes de fenêtre {#modes}
@@ -46,5 +46,7 @@ et les zones réservées aux contrôles clients.
 | `peakNits()` | Blanc SDR si HDR désactivé ; sinon pic connu ou blanc × headroom |
 
 SDL3 fournit blanc/headroom par fenêtre. Consultez l'état de la fenêtre cible et `WindowHdrStateChanged`.
-Les informations du moniteur peuvent utiliser des valeurs par défaut lorsqu'aucune fenêtre de l'application ne s'y trouve.
+`MonitorHdrChanged` arrive juste avant eux, une fois par changement du moniteur, et `monitorInfo()` donne la même réponse.
+SDL3 ne dit rien d'un moniteur qui n'a aucune de vos fenêtres : le changement est alors signalé quand une fenêtre y est
+créée. D'ici là, ses informations peuvent être des valeurs par défaut ; sous Windows, `hdrEnabled` est toujours à jour.
 Le moteur de rendu choisit formats, espace colorimétrique et tone mapping avec ces valeurs ; voir [Vulkan](doc:vulkan#lifecycle).

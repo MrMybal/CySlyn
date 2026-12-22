@@ -47,7 +47,7 @@ HIDAPI for CyPylor**. Options: `CYSLYN_WITH_SDL3` (OFF = headless-only), `CYSLYN
 
 cyslyn::WindowSystemDesc desc;            // backend Auto: SDL3 (CYSLYN_BACKEND=null forces headless)
 desc.appName = "My Game";
-desc.immediateCallback = &onImmediate;    // Android lifecycle + live-resize redraws
+desc.immediateCallback = &onImmediate;    // Android lifecycle + redraws while a window is moved or resized
 auto ws = cyslyn::WindowSystem::create(desc).value();   // check isOk() in real code
 auto window = ws->createWindow({.title = "My Game", .surfaceApi = cyslyn::SurfaceApi::Vulkan}).value();
 
@@ -65,8 +65,12 @@ while (running) {
 * **Errors**: `Status` / `Result<T>`; `NotSupported` = this driver/compositor cannot (not a failure);
   `PlatformError` = OS failure, `message()` has the reason. Unknown ids → `NotFound`.
 * **Events**: `OsEvent` is 64 bytes, trivially copyable, stable numeric values (ABI). Text (IME, drops, dialog
-  paths) lives in the queue arena: `queue.text(e.text.text)`, valid until `clear()`.
-* **Close/quit**: `WindowCloseRequested` never destroys anything; you call `destroyWindow`.
+  paths) lives in the queue arena: `queue.text(e.text.text)`, valid until `clear()`. What does not fit waits for the
+  next poll: a large drop ends with `DropComplete`, a file dialog after `dialog.count` paths, maybe some polls later.
+* **Drawing during a drag**: on Windows and macOS `pollEvents()` does not return while the user moves or resizes a
+  window. Draw a frame from `immediateCallback` on `WindowExposed`, or the picture freezes (`examples/LiveResize.cpp`).
+* **Close/quit**: `WindowCloseRequested` never destroys anything; you call `destroyWindow`, which also destroys the
+  windows created with this one as `parent`.
   `QuitRequested` arrives on the last window close (configurable), Ctrl+C or OS shutdown.
 
 ## 3. Cyveyl (Vulkan renderer)
@@ -126,7 +130,7 @@ CySlyn delivers **raw** OS input; CyPylor owns semantics (actions, bindings, com
 
 * **Main loop order**: `ws.pollEvents(queue)` → CyPylor update (raw events + its SDL ranges) → game/editor →
   Cyveyl render (swapchain changes driven by the window events of this frame).
-* **Multi-window editor**: any number of windows; `parent` keeps palettes above the main window; `Utility`
+* **Multi-window editor**: any number of windows; `parent` keeps palettes above the main window and closes them with it; `Utility`
   hides them from the taskbar; `CustomChrome` + `CustomChromeDesc` (caption height, resize border, up to 16
   client holes for buttons/tabs) or `setHitTestCallback` for a custom title bar with native move/resize/snap.
 * **OS services**: `setClipboardText` / `clipboardText`, primary selection (X11/Wayland), drag & drop

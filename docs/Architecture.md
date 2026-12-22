@@ -50,8 +50,8 @@ static library (MIT) with two backends behind one public API:
 2. **Raw events only.** CySlyn reports what the OS says (`OsEvent`); it never maps keys to actions, never
    filters, debounces or applies deadzones and never touches gamepads. That is CyPylor's job.
 3. **Zero allocation per frame.** `EventQueue` reserves its events and text arena once; `pollEvents()` appends,
-   the caller `clear()`s. When the queue is full, remaining OS events stay in the OS queue for the next poll
-   (nothing is lost or reordered).
+   the caller `clear()`s. When the queue has no room for an event or for its text, it stays in the OS queue for the
+   next poll with all that follow, foreign events included (nothing is lost, cut or reordered).
 4. **Reference-counted SDL3.** `SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS)` /
    `SDL_QuitSubSystem(...)`; never `SDL_Init`/`SDL_Quit`. One SDL3 `WindowSystem` per process (the OS event
    queue is global); any number of Null systems.
@@ -67,7 +67,8 @@ static library (MIT) with two backends behind one public API:
 
 All calls on the thread that created the `WindowSystem` (the main thread on macOS/iOS), except
 `WindowSystem::wakeUp()`. The `ImmediateEventCallback` may run on the Android Java thread or inside a Win32/macOS
-modal resize loop; file-dialog completions are marshalled through a mutex into the next `pollEvents()`.
+modal resize loop; file-dialog completions are marshalled through a mutex into the next `pollEvents()`, with a wake-up
+event that ends `waitEvents()`.
 
 ## Platform scope
 

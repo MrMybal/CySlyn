@@ -65,6 +65,11 @@ SDL3 publishes SDR white and headroom per window: query a window on the monitor 
 `WindowHdrStateChanged`) for exact values; `MonitorInfo::hdr` fills them from one of your windows when present
 and otherwise derives the headroom from the EDID peak.
 
+`MonitorHdrChanged` is deduced from the windows: it comes just before their `WindowHdrStateChanged`, once per change of
+the monitor. A monitor that has none of your windows reports its change when one is created there. SDL3 does not refresh
+the HDR state of a window that moves to another monitor on Windows and macOS: after `WindowMonitorChanged`, prefer
+`monitorInfo(monitor)->hdr`.
+
 ```cpp
 const WindowState st = *ws.windowState(window);
 if (st.hdrEnabled) {
